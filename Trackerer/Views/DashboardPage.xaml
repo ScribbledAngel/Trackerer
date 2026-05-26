@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.DashboardPage"
+             x:DataType="vm:DashboardViewModel"
+             Title="Dashboard">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Challenge Info -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}" 
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   CornerRadius="15" Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding CurrentChallenge.Name}" 
+                           FontSize="24" 
+                           FontAttributes="Bold"
+                           HorizontalOptions="Center"/>
+                    <Label Text="{Binding CurrentDay, StringFormat='Day {0}'}" 
+                           FontSize="18" 
+                           HorizontalOptions="Center"
+                           TextColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- XP and Level -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   CornerRadius="15" Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Level Progress" FontSize="18" FontAttributes="Bold"/>
+
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="{Binding CurrentLevel, StringFormat='Level {0}'}" 
+                               FontSize="20" 
+                               VerticalOptions="Center"/>
+                        <Label Text="{Binding CurrentXp, StringFormat='{0} XP'}" 
+                               FontSize="16" 
+                               VerticalOptions="Center"
+                               TextColor="{StaticResource Secondary}"/>
+                    </HorizontalStackLayout>
+
+                    <ProgressBar Progress="{Binding LevelProgress, Converter={StaticResource PercentToDecimalConverter}}" 
+                                 ProgressColor="{StaticResource Primary}"
+                                 HeightRequest="10"/>
+
+                    <Label Text="{Binding LevelProgress, StringFormat='{0:F1}%'}" 
+                           FontSize="14" 
+                           HorizontalOptions="End"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Streaks -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   CornerRadius="15" Padding="20">
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="🔥 Current Streak" FontSize="14"/>
+                        <Label Text="{Binding CurrentStreak, StringFormat='{0} days'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="🏆 Longest Streak" FontSize="14"/>
+                        <Label Text="{Binding LongestStreak, StringFormat='{0} days'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Frame>
+
+            <!-- Today's Progress -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   CornerRadius="15" Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Today's Progress" FontSize="18" FontAttributes="Bold"/>
+
+                    <Label Text="{Binding TasksCompleted, StringFormat='{0} tasks completed'}" 
+                           FontSize="16"/>
+
+                    <ProgressBar Progress="{Binding DailyCompletion, Converter={StaticResource PercentToDecimalConverter}}" 
+                                 ProgressColor="{StaticResource Primary}"
+                                 HeightRequest="10"/>
+
+                    <Label Text="{Binding DailyCompletion, StringFormat='{0:F1}% Complete'}" 
+                           FontSize="14" 
+                           HorizontalOptions="End"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Quick Actions -->
+            <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
+                <Button Grid.Column="0" 
+                        Text="Tasks" 
+                        Command="{Binding NavigateToTasksCommand}"
+                        BackgroundColor="{StaticResource Primary}"/>
+                <Button Grid.Column="1" 
+                        Text="Photos" 
+                        Command="{Binding NavigateToPhotosCommand}"
+                        BackgroundColor="{StaticResource Primary}"/>
+                <Button Grid.Column="2" 
+                        Text="Stats" 
+                        Command="{Binding NavigateToStatisticsCommand}"
+                        BackgroundColor="{StaticResource Primary}"/>
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

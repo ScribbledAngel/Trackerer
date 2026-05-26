@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:models="clr-namespace:Trackerer.Models"
+             x:Class="Trackerer.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Current Challenge -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Current Challenge" 
+                           FontSize="20" 
+                           FontAttributes="Bold"/>
+
+                    <Label Text="{Binding CurrentChallenge.Name}" 
+                           FontSize="16"
+                           IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNotNullConverter}}"/>
+
+                    <Label Text="No active challenge" 
+                           FontSize="16"
+                           TextColor="Gray"
+                           IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNullConverter}}"/>
+
+                    <Button Text="End Challenge" 
+                            Command="{Binding EndChallengeCommand}"
+                            BackgroundColor="Red"
+                            IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNotNullConverter}}"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Create New Challenge -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Create New Challenge" 
+                           FontSize="20" 
+                           FontAttributes="Bold"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Challenge Name" FontSize="14"/>
+                        <Entry Text="{Binding NewChallengeName}" 
+                               Placeholder="e.g., 30 Day Fitness Challenge"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Duration (days)" FontSize="14"/>
+                        <HorizontalStackLayout Spacing="10">
+                            <Stepper Value="{Binding NewChallengeDuration}" 
+                                    Minimum="1" 
+                                    Maximum="365"
+                                    Increment="1"/>
+                            <Label Text="{Binding NewChallengeDuration, StringFormat='{0} days'}" 
+                                   VerticalOptions="Center"
+                                   FontSize="16"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <Button Text="Create Challenge" 
+                            Command="{Binding CreateChallengeCommand}"
+                            BackgroundColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <!-- Task Management -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <HorizontalStackLayout Spacing="10">
+                        <Label Text="Task Templates" 
+                               FontSize="20" 
+                               FontAttributes="Bold"
+                               VerticalOptions="Center"
+                               HorizontalOptions="StartAndExpand"/>
+                        <Button Text="+ Add" 
+                                Command="{Binding AddTaskCommand}"
+                                FontSize="12"
+                                Padding="10,5"/>
+                    </HorizontalStackLayout>
+
+                    <CollectionView ItemsSource="{Binding Tasks}">
+                        <CollectionView.ItemTemplate>
+                            <DataTemplate x:DataType="models:ChallengeTask">
+                                <SwipeView>
+                                    <SwipeView.RightItems>
+                                        <SwipeItems>
+                                            <SwipeItem Text="Delete"
+                                                      BackgroundColor="Red"
+                                                      Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=DeleteTaskCommand}"
+                                                      CommandParameter="{Binding .}"/>
+                                        </SwipeItems>
+                                    </SwipeView.RightItems>
+
+                                    <Frame Margin="0,5" 
+                                           Padding="15" 
+                                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}">
+                                        <Grid ColumnDefinitions="Auto,*,Auto">
+                                            <Label Grid.Column="0" 
+                                                  Text="{Binding Icon}" 
+                                                  FontSize="20"
+                                                  VerticalOptions="Center"
+                                                  Margin="0,0,10,0"/>
+
+                                            <VerticalStackLayout Grid.Column="1">
+                                                <Label Text="{Binding Name}" FontSize="16"/>
+                                                <Label Text="{Binding XpReward, StringFormat='{0} XP'}" 
+                                                       FontSize="12" 
+                                                       TextColor="{StaticResource Primary}"/>
+                                            </VerticalStackLayout>
+
+                                            <Button Grid.Column="2" 
+                                                   Text="Edit" 
+                                                   FontSize="12"
+                                                   Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=EditTaskCommand}"
+                                                   CommandParameter="{Binding .}"/>
+                                        </Grid>
+                                    </Frame>
+                                </SwipeView>
+                            </DataTemplate>
+                        </CollectionView.ItemTemplate>
+
+                        <CollectionView.EmptyView>
+                            <Label Text="No tasks configured" 
+                                   TextColor="Gray"
+                                   HorizontalOptions="Center"
+                                   Margin="0,20"/>
+                        </CollectionView.EmptyView>
+                    </CollectionView>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

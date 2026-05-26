@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.TasksPage"
+             x:DataType="vm:TasksViewModel"
+             Title="Tasks">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Date Selector -->
+        <HorizontalStackLayout Grid.Row="0" 
+                              Padding="20,10" 
+                              Spacing="15" 
+                              HorizontalOptions="Center">
+            <Button Text="◀" 
+                    Command="{Binding ChangeDateCommand}" 
+                    CommandParameter="{x:Int32 -1}"
+                    WidthRequest="50"
+                    SemanticProperties.Description="Previous day"/>
+            <Label Text="{Binding SelectedDate, StringFormat='{0:MMM dd, yyyy}'}" 
+                   FontSize="18" 
+                   VerticalOptions="Center"
+                   WidthRequest="150"
+                   HorizontalTextAlignment="Center"/>
+            <Button Text="▶" 
+                    Command="{Binding ChangeDateCommand}" 
+                    CommandParameter="{x:Int32 1}"
+                    WidthRequest="50"
+                    SemanticProperties.Description="Next day"/>
+        </HorizontalStackLayout>
+
+        <!-- Tasks List -->
+        <CollectionView Grid.Row="1" 
+                       ItemsSource="{Binding Tasks}"
+                       Margin="20,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:TaskItemViewModel">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Edit"
+                                          BackgroundColor="{StaticResource Secondary}"
+                                          Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TasksViewModel}}, Path=EditTaskCommand}"
+                                          CommandParameter="{Binding .}"/>
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Frame Margin="0,5" 
+                               Padding="15" 
+                               BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                               BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                               CornerRadius="10">
+                            <Frame.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TasksViewModel}}, Path=ToggleTaskCommand}"
+                                                     CommandParameter="{Binding .}"/>
+                            </Frame.GestureRecognizers>
+
+                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                <!-- Icon -->
+                                <Label Grid.Column="0" 
+                                      Text="{Binding IconText}" 
+                                      FontSize="24"
+                                      VerticalOptions="Center"
+                                      Margin="0,0,15,0"/>
+
+                                <!-- Task Name -->
+                                <Label Grid.Column="1" 
+                                      Text="{Binding Task.Name}" 
+                                      FontSize="16"
+                                      VerticalOptions="Center">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" 
+                                                    Binding="{Binding IsCompleted}" 
+                                                    Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            <Setter Property="Opacity" Value="0.6"/>
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+
+                                <!-- XP -->
+                                <Label Grid.Column="2" 
+                                      Text="{Binding XpText}" 
+                                      FontSize="14"
+                                      TextColor="{StaticResource Primary}"
+                                      VerticalOptions="Center"
+                                      Margin="10,0"/>
+
+                                <!-- Checkbox -->
+                                <CheckBox Grid.Column="3" 
+                                         IsChecked="{Binding IsCompleted}"
+                                         VerticalOptions="Center"/>
+                            </Grid>
+                        </Frame>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="No tasks for this day" 
+                           FontSize="18" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+                    <Label Text="Tap + to add a task" 
+                           FontSize="14" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <!-- Add Task Button -->
+        <Button Grid.Row="2" 
+                Text="+ Add Task" 
+                Command="{Binding AddTaskCommand}"
+                Margin="20"
+                BackgroundColor="{StaticResource Primary}"/>
+
+    </Grid>
+
+</ContentPage>

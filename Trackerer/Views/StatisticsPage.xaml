@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.StatisticsPage"
+             x:DataType="vm:StatisticsViewModel"
+             Title="Statistics">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Summary Cards -->
+            <Grid ColumnDefinitions="*,*" 
+                  RowDefinitions="Auto,Auto" 
+                  ColumnSpacing="10" 
+                  RowSpacing="10">
+
+                <!-- Completion % -->
+                <Frame Grid.Row="0" Grid.Column="0" 
+                       BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                       Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Completion" FontSize="12" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.CompletionPercentage, StringFormat='{0:F1}%'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Total XP -->
+                <Frame Grid.Row="0" Grid.Column="1" 
+                       BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                       Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Total XP" FontSize="12" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.TotalXpEarned, StringFormat='{0:N0}'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource Primary}"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Tasks Completed -->
+                <Frame Grid.Row="1" Grid.Column="0" 
+                       BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                       Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Tasks" FontSize="12" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.TasksCompleted, StringFormat='{0:N0}'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Frame>
+
+                <!-- Photos Added -->
+                <Frame Grid.Row="1" Grid.Column="1" 
+                       BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                       Padding="15">
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Photos" FontSize="12" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.PhotosAdded, StringFormat='{0:N0}'}" 
+                               FontSize="24" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Frame>
+            </Grid>
+
+            <!-- Streaks -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <Grid ColumnDefinitions="*,*">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="Current Streak" FontSize="14" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.CurrentStreak, StringFormat='🔥 {0} days'}" 
+                               FontSize="20" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="Longest Streak" FontSize="14" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.LongestStreak, StringFormat='🏆 {0} days'}" 
+                               FontSize="20" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Grid>
+            </Frame>
+
+            <!-- Level Info -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <HorizontalStackLayout Spacing="20">
+                    <VerticalStackLayout Spacing="5" HorizontalOptions="Start">
+                        <Label Text="Current Level" FontSize="14" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.CurrentLevel, StringFormat='⭐ Level {0}'}" 
+                               FontSize="20" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5" HorizontalOptions="Start">
+                        <Label Text="Days Active" FontSize="14" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.DaysActive, StringFormat='{0} days'}" 
+                               FontSize="20" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5" HorizontalOptions="Start">
+                        <Label Text="Perfect Days" FontSize="14" TextColor="Gray"/>
+                        <Label Text="{Binding Summary.PerfectDays, StringFormat='{0} days'}" 
+                               FontSize="20" 
+                               FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+            </Frame>
+
+            <!-- Period Selector -->
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Button Text="Weekly" 
+                        Command="{Binding ChangePeriodCommand}"
+                        CommandParameter="Weekly">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" 
+                                    Binding="{Binding SelectedPeriod}" 
+                                    Value="Weekly">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+                <Button Text="Monthly" 
+                        Command="{Binding ChangePeriodCommand}"
+                        CommandParameter="Monthly">
+                    <Button.Triggers>
+                        <DataTrigger TargetType="Button" 
+                                    Binding="{Binding SelectedPeriod}" 
+                                    Value="Monthly">
+                            <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                        </DataTrigger>
+                    </Button.Triggers>
+                </Button>
+            </HorizontalStackLayout>
+
+            <!-- Charts Placeholder -->
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Completion Rate" 
+                           FontSize="18" 
+                           FontAttributes="Bold"/>
+                    <Label Text="Chart visualization will appear here" 
+                           FontSize="14" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           Margin="0,20"/>
+                </VerticalStackLayout>
+            </Frame>
+
+            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="XP Earned" 
+                           FontSize="18" 
+                           FontAttributes="Bold"/>
+                    <Label Text="Chart visualization will appear here" 
+                           FontSize="14" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"
+                           Margin="0,20"/>
+                </VerticalStackLayout>
+            </Frame>
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

@@ -1,0 +1,68 @@
+﻿using Microsoft.Extensions.Logging;
+using Trackerer.Data;
+using Trackerer.Data.Repositories;
+using Trackerer.Services;
+using Trackerer.ViewModels;
+using Trackerer.Views;
+
+namespace Trackerer
+{
+    public static class MauiProgram
+    {
+        public static MauiApp CreateMauiApp()
+        {
+            var builder = MauiApp.CreateBuilder();
+            builder
+                .UseMauiApp<App>()
+                .ConfigureFonts(fonts =>
+                {
+                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+                });
+
+#if DEBUG
+            builder.Logging.AddDebug();
+#endif
+
+            // Database
+            var dbPath = Path.Combine(FileSystem.AppDataDirectory, "trackerer.db3");
+            builder.Services.AddSingleton(sp => new TrackererDbContext(dbPath));
+
+            // Repositories
+            builder.Services.AddSingleton<IChallengeRepository, ChallengeRepository>();
+            builder.Services.AddSingleton<ITaskRepository, TaskRepository>();
+            builder.Services.AddSingleton<ITaskCompletionRepository, TaskCompletionRepository>();
+            builder.Services.AddSingleton<IDailyProgressRepository, DailyProgressRepository>();
+            builder.Services.AddSingleton<IPhotoRepository, PhotoRepository>();
+            builder.Services.AddSingleton<IUserProgressRepository, UserProgressRepository>();
+            builder.Services.AddSingleton<IAchievementRepository, AchievementRepository>();
+
+            // Services
+            builder.Services.AddSingleton<IPermissionService, PermissionService>();
+            builder.Services.AddSingleton<IAchievementService, AchievementService>();
+            builder.Services.AddSingleton<IXpService, XpService>();
+            builder.Services.AddSingleton<IChallengeService, ChallengeService>();
+            builder.Services.AddSingleton<ITaskService, TaskService>();
+            builder.Services.AddSingleton<IPhotoService, PhotoService>();
+            builder.Services.AddSingleton<IStatisticsService, StatisticsService>();
+
+            // ViewModels
+            builder.Services.AddTransient<DashboardViewModel>();
+            builder.Services.AddTransient<TasksViewModel>();
+            builder.Services.AddTransient<PhotosViewModel>();
+            builder.Services.AddTransient<StatisticsViewModel>();
+            builder.Services.AddTransient<SettingsViewModel>();
+            builder.Services.AddTransient<TaskEditorViewModel>();
+
+            // Pages
+            builder.Services.AddTransient<DashboardPage>();
+            builder.Services.AddTransient<TasksPage>();
+            builder.Services.AddTransient<PhotosPage>();
+            builder.Services.AddTransient<StatisticsPage>();
+            builder.Services.AddTransient<SettingsPage>();
+            builder.Services.AddTransient<TaskEditorPage>();
+
+            return builder.Build();
+        }
+    }
+}

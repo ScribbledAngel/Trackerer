@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.PhotosPage"
+             x:DataType="vm:PhotosViewModel"
+             Title="Photos">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+
+        <!-- Date Selector -->
+        <HorizontalStackLayout Grid.Row="0" 
+                              Padding="20,10" 
+                              Spacing="15" 
+                              HorizontalOptions="Center">
+            <Button Text="◀" 
+                    Command="{Binding ChangeDateCommand}" 
+                    CommandParameter="-1"
+                    WidthRequest="50"/>
+            <Label Text="{Binding SelectedDate, StringFormat='{0:MMM dd, yyyy}'}" 
+                   FontSize="18" 
+                   VerticalOptions="Center"
+                   WidthRequest="150"
+                   HorizontalTextAlignment="Center"/>
+            <Button Text="▶" 
+                    Command="{Binding ChangeDateCommand}" 
+                    CommandParameter="1"
+                    WidthRequest="50"/>
+        </HorizontalStackLayout>
+
+        <!-- Photos Grid -->
+        <CollectionView Grid.Row="1" 
+                       ItemsSource="{Binding Photos}"
+                       Margin="20,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PhotoItemViewModel">
+                    <Frame Margin="0,10" 
+                           Padding="0" 
+                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                           CornerRadius="15"
+                           HasShadow="True">
+                        <Grid RowDefinitions="300,Auto,Auto">
+                            <!-- Photo -->
+                            <Image Grid.Row="0" 
+                                  Source="{Binding FilePath}" 
+                                  Aspect="AspectFill"
+                                  HeightRequest="300"/>
+
+                            <!-- Caption -->
+                            <Label Grid.Row="1" 
+                                  Text="{Binding Caption}" 
+                                  FontSize="14"
+                                  Padding="15,10"
+                                  IsVisible="{Binding Caption, Converter={StaticResource StringNotNullOrEmptyConverter}}"/>
+
+                            <!-- Actions -->
+                            <Grid Grid.Row="2" 
+                                  ColumnDefinitions="*,*,Auto" 
+                                  Padding="10">
+                                <Label Grid.Column="0" 
+                                      Text="{Binding TimestampText}" 
+                                      FontSize="12"
+                                      TextColor="Gray"
+                                      VerticalOptions="Center"/>
+
+                                <Button Grid.Column="1" 
+                                       Text="Edit Caption" 
+                                       FontSize="12"
+                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PhotosViewModel}}, Path=UpdateCaptionCommand}"
+                                       CommandParameter="{Binding .}"/>
+
+                                <Button Grid.Column="2" 
+                                       Text="🗑️" 
+                                       FontSize="16"
+                                       BackgroundColor="Transparent"
+                                       Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PhotosViewModel}}, Path=DeletePhotoCommand}"
+                                       CommandParameter="{Binding .}"
+                                       SemanticProperties.Description="Delete photo"
+                                       SemanticProperties.Hint="Deletes this photo from the list"/>
+                            </Grid>
+                        </Grid>
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="📷" FontSize="64" HorizontalOptions="Center"/>
+                    <Label Text="No photos for this day" 
+                           FontSize="18" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+                    <Label Text="Capture or select a photo to get started" 
+                           FontSize="14" 
+                           TextColor="Gray"
+                           HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <!-- Action Buttons -->
+        <Grid Grid.Row="2" 
+              ColumnDefinitions="*,*" 
+              ColumnSpacing="10"
+              Margin="20"
+              RowSpacing="10">
+            <Button Grid.Column="0" 
+                    Text="📷 Capture" 
+                    Command="{Binding CapturePhotoCommand}"
+                    BackgroundColor="{StaticResource Primary}"/>
+            <Button Grid.Column="1" 
+                    Text="🖼️ Gallery" 
+                    Command="{Binding SelectPhotoCommand}"
+                    BackgroundColor="{StaticResource Secondary}"/>
+        </Grid>
+
+    </Grid>
+
+</ContentPage>

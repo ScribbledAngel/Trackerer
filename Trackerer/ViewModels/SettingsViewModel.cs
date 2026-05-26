@@ -1,0 +1,117 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using System.Collections.ObjectModel;
+using Trackerer.Models;
+using Trackerer.Services;
+
+namespace Trackerer.ViewModels;
+
+public partial class SettingsViewModel : ObservableObject
+{
+    private readonly IChallengeService _challengeService;
+    private readonly ITaskService _taskService;
+
+    [ObservableProperty]
+    private Challenge? _currentChallenge;
+
+    [ObservableProperty]
+    private ObservableCollection<ChallengeTask> _tasks = new();
+
+    [ObservableProperty]
+    private string _newChallengeName = string.Empty;
+
+    [ObservableProperty]
+    private int _newChallengeDuration = 30;
+
+    [ObservableProperty]
+    private bool _isLoading;
+
+    public SettingsViewModel(IChallengeService challengeService, ITaskService taskService)
+    {
+        _challengeService = challengeService;
+        _taskService = taskService;
+    }
+
+    [RelayCommand]
+    private async Task LoadSettingsAsync()
+    {
+        IsLoading = true;
+
+        try
+        {
+            CurrentChallenge = await _challengeService.GetActiveChallengeAsync();
+
+            if (CurrentChallenge != null)
+            {
+                var tasks = await _taskService.GetTasksForChallengeAsync(CurrentChallenge.Id);
+                Tasks = new ObservableCollection<ChallengeTask>(tasks);
+            }
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    [RelayCommand]
+    private async Task CreateChallengeAsync()
+    {
+        if (string.IsNullOrWhiteSpace(NewChallengeName))
+        {
+            await Shell.Current.DisplayAlert("Error", "Please enter a challenge name", "OK");
+            return;
+        }
+
+        if (NewChallengeDuration < 1)
+        {
+            await Shell.Current.DisplayAlert("Error", "Duration must be at least 1 day", "OK");
+            return;
+        }
+
+        await _challengeService.CreateChallengeAsync(NewChallengeName, NewChallengeDuration);
+
+        NewChallengeName = string.Empty;
+        NewChallengeDuration = 30;
+
+        await Shell.Current.DisplayAlert("Success", "Challenge created successfully!", "OK");
+        await LoadSettingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task AddTaskAsync()
+    {
+        if (CurrentChallenge == null) return;
+        await Shell.Current.GoToAsync($"taskeditor?challengeId={CurrentChallenge.Id}");
+    }
+
+    [RelayCommand]
+    private async Task EditTaskAsync(ChallengeTask task)
+    {
+        await Shell.Current.GoToAsync($"taskeditor?taskId={task.Id}");
+    }
+
+    [RelayCommand]
+    private async Task DeleteTaskAsync(ChallengeTask task)
+    {
+        var result = await Shell.Current.DisplayAlert("Delete Task", $"Are you sure you want to delete '{task.Name}'?", "Yes", "No");
+        if (result)
+        {
+            await _taskService.DeleteTaskAsync(task.Id);
+            Tasks.Remove(task);
+        }
+    }
+
+    [RelayCommand]
+    private async Task EndChallengeAsync()
+    {
+        if (CurrentChallenge == null) return;
+
+        var result = await Shell.Current.DisplayAlert("End Challenge", "Are you sure you want to end this challenge?", "Yes", "No");
+        if (result)
+        {
+            await _challengeService.EndChallengeAsync(CurrentChallenge.Id);
+            await Shell.Current.DisplayAlert("Success", "Challenge ended", "OK");
+            await LoadSettingsAsync();
+        }
+    }
+}
