@@ -24,6 +24,12 @@ public partial class SettingsViewModel : ObservableObject
     private int _newChallengeDuration = 30;
 
     [ObservableProperty]
+    private string _editChallengeName = string.Empty;
+
+    [ObservableProperty]
+    private int _editChallengeDuration = 30;
+
+    [ObservableProperty]
     private bool _isLoading;
 
     public SettingsViewModel(IChallengeService challengeService, ITaskService taskService)
@@ -43,6 +49,9 @@ public partial class SettingsViewModel : ObservableObject
 
             if (CurrentChallenge != null)
             {
+                EditChallengeName = CurrentChallenge.Name;
+                EditChallengeDuration = CurrentChallenge.Duration;
+
                 var tasks = await _taskService.GetTasksForChallengeAsync(CurrentChallenge.Id);
                 Tasks = new ObservableCollection<ChallengeTask>(tasks);
             }
@@ -118,6 +127,34 @@ public partial class SettingsViewModel : ObservableObject
                 break;
             // "Cancel", dismissed, or null (back button) — leave the task untouched.
         }
+    }
+
+    [RelayCommand]
+    private async Task SaveChallengeChangesAsync()
+    {
+        if (CurrentChallenge == null) return;
+
+        if (string.IsNullOrWhiteSpace(EditChallengeName))
+        {
+            await Shell.Current.DisplayAlert("Error", "Please enter a challenge name", "OK");
+            return;
+        }
+
+        if (EditChallengeDuration < 1)
+        {
+            await Shell.Current.DisplayAlert("Error", "Duration must be at least 1 day", "OK");
+            return;
+        }
+
+        CurrentChallenge.Name = EditChallengeName;
+        CurrentChallenge.Duration = EditChallengeDuration;
+        // Keep EndDate in sync with the new duration — it's what CurrentDay/DaysRemaining are
+        // computed from, so this is what actually makes the new duration take effect.
+        CurrentChallenge.EndDate = CurrentChallenge.StartDate.AddDays(EditChallengeDuration - 1);
+
+        await _challengeService.UpdateChallengeAsync(CurrentChallenge);
+        await Shell.Current.DisplayAlert("Success", "Challenge updated", "OK");
+        await LoadSettingsAsync();
     }
 
     [RelayCommand]

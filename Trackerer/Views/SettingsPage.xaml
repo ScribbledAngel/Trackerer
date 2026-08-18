@@ -16,23 +16,56 @@
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
-                    <Label Text="Current Challenge" 
-                           FontSize="20" 
+                    <Label Text="Current Challenge"
+                           FontSize="20"
                            FontAttributes="Bold"/>
 
-                    <Label Text="{Binding CurrentChallenge.Name}" 
-                           FontSize="16"
-                           IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNotNullConverter}}"/>
-
-                    <Label Text="No active challenge" 
+                    <Label Text="No active challenge"
                            FontSize="16"
                            TextColor="Gray"
                            IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNullConverter}}"/>
 
-                    <Button Text="End Challenge" 
-                            Command="{Binding EndChallengeCommand}"
-                            BackgroundColor="Red"
-                            IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNotNullConverter}}"/>
+                    <VerticalStackLayout Spacing="15"
+                                         IsVisible="{Binding CurrentChallenge, Converter={StaticResource IsNotNullConverter}}">
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Challenge Name" FontSize="14"/>
+                            <Entry Text="{Binding EditChallengeName}"/>
+                        </VerticalStackLayout>
+
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Duration (days)" FontSize="14"/>
+                            <HorizontalStackLayout Spacing="10">
+                                <Stepper Value="{Binding EditChallengeDuration}"
+                                        Minimum="1"
+                                        Maximum="365"
+                                        Increment="1"/>
+                                <Label Text="{Binding EditChallengeDuration, StringFormat='{0} days'}"
+                                       VerticalOptions="Center"
+                                       FontSize="16"/>
+                            </HorizontalStackLayout>
+                        </VerticalStackLayout>
+
+                        <Label Text="{Binding CurrentChallenge.CurrentDay, StringFormat='Currently on Day {0}'}"
+                               FontSize="14"
+                               TextColor="Gray"/>
+
+                        <Label Text="{Binding CurrentChallenge.StartDate, StringFormat='Started {0:MMM d, yyyy}'}"
+                               FontSize="14"
+                               TextColor="Gray"/>
+
+                        <Label Text="{Binding CurrentChallenge.EndDate, StringFormat='Ends {0:MMM d, yyyy}'}"
+                               FontSize="14"
+                               TextColor="Gray"/>
+
+                        <Button Text="Save Changes"
+                                Command="{Binding SaveChallengeChangesCommand}"
+                                BackgroundColor="{StaticResource Primary}"/>
+
+                        <Button Text="End Challenge"
+                                Command="{Binding EndChallengeCommand}"
+                                BackgroundColor="Red"/>
+                    </VerticalStackLayout>
                 </VerticalStackLayout>
             </Frame>
 
