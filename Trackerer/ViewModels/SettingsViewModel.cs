@@ -93,11 +93,30 @@ public partial class SettingsViewModel : ObservableObject
     [RelayCommand]
     private async Task DeleteTaskAsync(ChallengeTask task)
     {
-        var result = await Shell.Current.DisplayAlert("Delete Task", $"Are you sure you want to delete '{task.Name}'?", "Yes", "No");
-        if (result)
+        var confirmed = await Shell.Current.DisplayAlert(
+            "Remove Task",
+            $"Are you sure you want to remove '{task.Name}'?",
+            "Yes", "No");
+        if (!confirmed) return;
+
+        var choice = await Shell.Current.DisplayActionSheet(
+            "Keep its progress history, or delete everything?",
+            "Cancel",
+            null,
+            "Archive (keep progress)",
+            "Delete Completely");
+
+        switch (choice)
         {
-            await _taskService.DeleteTaskAsync(task.Id);
-            Tasks.Remove(task);
+            case "Archive (keep progress)":
+                await _taskService.ArchiveTaskAsync(task.Id);
+                Tasks.Remove(task);
+                break;
+            case "Delete Completely":
+                await _taskService.DeleteTaskCompletelyAsync(task.Id);
+                Tasks.Remove(task);
+                break;
+            // "Cancel", dismissed, or null (back button) — leave the task untouched.
         }
     }
 

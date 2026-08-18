@@ -10,6 +10,21 @@ public interface ITaskService
     Task<int> CreateTaskAsync(ChallengeTask task);
     Task<int> UpdateTaskAsync(ChallengeTask task);
     Task<int> DeleteTaskAsync(int taskId);
+
+    /// <summary>
+    /// Retires a task without losing history: marks it inactive so it stops appearing in the
+    /// daily checklist and challenge task list, but its past <see cref="TaskCompletion"/> rows
+    /// (and therefore its XP/streak/statistics contribution) stay exactly as they were.
+    /// </summary>
+    Task<bool> ArchiveTaskAsync(int taskId);
+
+    /// <summary>
+    /// Permanently removes a task AND every completion record for it — this is the "wipe it
+    /// out entirely" option, as opposed to <see cref="ArchiveTaskAsync"/> which keeps history.
+    /// Note this does not retroactively recompute past days' aggregated stats (DailyProgress
+    /// totals already written stay as they were) — only future computations exclude the task.
+    /// </summary>
+    Task<bool> DeleteTaskCompletelyAsync(int taskId);
     Task<bool> ToggleTaskCompletionAsync(int taskId, DateTime date);
 
     /// <summary>

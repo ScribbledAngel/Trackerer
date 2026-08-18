@@ -56,6 +56,33 @@ public class TaskService : ITaskService
         return await _taskRepository.DeleteByIdAsync(taskId);
     }
 
+    public async Task<bool> ArchiveTaskAsync(int taskId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return false;
+
+        task.IsActive = false;
+        await _taskRepository.UpdateAsync(task);
+        return true;
+    }
+
+    public async Task<bool> DeleteTaskCompletelyAsync(int taskId)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return false;
+
+        // Remove every completion record for this task first, so deleting the task itself
+        // doesn't leave orphaned TaskCompletion rows pointing at a TaskId that no longer exists.
+        var completions = await _taskCompletionRepository.GetCompletionsForTaskAsync(taskId);
+        foreach (var completion in completions)
+        {
+            await _taskCompletionRepository.DeleteAsync(completion);
+        }
+
+        await _taskRepository.DeleteByIdAsync(taskId);
+        return true;
+    }
+
     public async Task<bool> ToggleTaskCompletionAsync(int taskId, DateTime date)
     {
         var task = await _taskRepository.GetByIdAsync(taskId);
