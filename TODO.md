@@ -16,6 +16,11 @@ Add to this as new ideas come up; check items off (or delete them) once done.
 
 ## Feature ideas (from early brainstorming)
 
+- [ ] Change it from only being a challage app to also being a PB tracker app (e.g., for running, pushups, etc.) — would need to add a numeric input
+      option for tasks, and a way to track PBs over time.
+- [ ] Add a "streak freeze" feature to allow users to pause their streak for a day or two
+      without losing progress (e.g., if they are traveling or sick).
+- [ ] Add configurable end of day cutoff time (currently hardcoded to 11:59pm local time) so users can log their day after midnight if they want.
 - [ ] Photo timeline/grid view — scroll through every day's photo in one place, not just
       one day at a time.
 - [ ] Before/after slider comparing Day 1's photo to the most recent one.
@@ -25,6 +30,8 @@ Add to this as new ideas come up; check items off (or delete them) once done.
 - [ ] Reconsider whether deleting a photo should un-complete an auto-complete-on-photo
       task and claw back its XP (deliberately left as-is for now — see
       `ChallengeTask.AutoCompleteOnPhoto` in code).
+
+
 
 ## Known cosmetic gaps (low priority)
 

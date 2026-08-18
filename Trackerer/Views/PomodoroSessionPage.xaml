@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.PomodoroSessionPage"
+             x:DataType="vm:PomodoroSessionViewModel"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#121212}">
+
+    <Grid Padding="30" RowDefinitions="Auto,*,Auto">
+
+        <!-- Header -->
+        <VerticalStackLayout Grid.Row="0" Spacing="6" HorizontalOptions="Center" Margin="0,20,0,0">
+            <Label Text="{Binding TaskName}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+            <Label Text="{Binding RepeatsCompleted, StringFormat='Repeat {0} of'}"
+                   FontSize="15" TextColor="Gray" HorizontalOptions="Center">
+                <Label.Text>
+                    <MultiBinding StringFormat="Repeat {0} of {1}">
+                        <Binding Path="RepeatsCompleted"/>
+                        <Binding Path="TotalRepeats"/>
+                    </MultiBinding>
+                </Label.Text>
+            </Label>
+        </VerticalStackLayout>
+
+        <!-- Center: timer / status -->
+        <VerticalStackLayout Grid.Row="1" Spacing="20" VerticalOptions="Center" HorizontalOptions="Center">
+
+            <!-- Not started yet -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding IsNotStarted}" HorizontalOptions="Center">
+                <Label Text="Ready?" FontSize="20" HorizontalTextAlignment="Center"/>
+                <Label HorizontalTextAlignment="Center" FontSize="16" TextColor="Gray">
+                    <Label.Text>
+                        <MultiBinding StringFormat="{}{0} min work, {1} min rest">
+                            <Binding Path="WorkMinutes"/>
+                            <Binding Path="RestMinutes"/>
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </VerticalStackLayout>
+
+            <!-- Work / Rest countdown -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding IsWork}" HorizontalOptions="Center">
+                <Label Text="🎯 FOCUS TIME" FontSize="16" FontAttributes="Bold" TextColor="{StaticResource Primary}" HorizontalTextAlignment="Center"/>
+                <Label Text="{Binding TimeDisplay}" FontSize="64" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+                <Label Text="⚠️ Stay on this screen — leaving now will fail this repeat!"
+                       FontSize="14" TextColor="Red" HorizontalTextAlignment="Center" Margin="0,10,0,0"/>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding IsRest}" HorizontalOptions="Center">
+                <Label Text="☕ REST" FontSize="16" FontAttributes="Bold" TextColor="Gray" HorizontalTextAlignment="Center"/>
+                <Label Text="{Binding TimeDisplay}" FontSize="64" FontAttributes="Bold" HorizontalTextAlignment="Center"/>
+                <Label Text="This repeat is already saved — feel free to leave or end rest early."
+                       FontSize="13" TextColor="Gray" HorizontalTextAlignment="Center" Margin="0,10,0,0"/>
+            </VerticalStackLayout>
+
+            <!-- Finished states -->
+            <VerticalStackLayout Spacing="10" IsVisible="{Binding IsFinished}" HorizontalOptions="Center">
+                <Label Text="✅ Repeat Complete!" FontSize="22" FontAttributes="Bold"
+                       TextColor="{StaticResource Primary}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding IsCompleted}"/>
+                <Label Text="❌ Repeat Failed" FontSize="22" FontAttributes="Bold"
+                       TextColor="Red" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding IsFailed}"/>
+                <Label Text="You left the screen during work time."
+                       FontSize="14" TextColor="Gray" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding IsFailed}"/>
+            </VerticalStackLayout>
+
+        </VerticalStackLayout>
+
+        <!-- Footer: keep-screen-on toggle + action buttons -->
+        <VerticalStackLayout Grid.Row="2" Spacing="15">
+
+            <HorizontalStackLayout Spacing="10" HorizontalOptions="Center">
+                <Label Text="Keep screen awake" VerticalOptions="Center" FontSize="14"/>
+                <Switch IsToggled="{Binding KeepScreenOn}"/>
+            </HorizontalStackLayout>
+
+            <Button Text="Start Work Session"
+                    Command="{Binding StartCommand}"
+                    BackgroundColor="{StaticResource Primary}"
+                    IsVisible="{Binding IsNotStarted}"/>
+            <Button Text="Cancel"
+                    Command="{Binding CloseCommand}"
+                    BackgroundColor="Gray"
+                    IsVisible="{Binding IsNotStarted}"/>
+
+            <Button Text="I need to stop"
+                    Command="{Binding RequestLeaveCommand}"
+                    BackgroundColor="Gray"
+                    TextColor="Red"
+                    IsVisible="{Binding IsWork}"/>
+
+            <Button Text="End Rest Early"
+                    Command="{Binding EndRestEarlyCommand}"
+                    BackgroundColor="{StaticResource Primary}"
+                    IsVisible="{Binding IsRest}"/>
+
+            <Button Text="Done"
+                    Command="{Binding CloseCommand}"
+                    BackgroundColor="{StaticResource Primary}"
+                    IsVisible="{Binding IsFinished}"/>
+        </VerticalStackLayout>
+
+    </Grid>
+</ContentPage>

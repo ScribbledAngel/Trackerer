@@ -40,6 +40,15 @@ public interface ITaskService
     /// Safe to call any time — a no-op when there's no photo yet or nothing is flagged.
     /// </summary>
     Task SyncPhotoTaskCompletionsAsync(int challengeId, DateTime date);
+
+    /// <summary>
+    /// Records one completed Pomodoro repeat for the given task/day. Once
+    /// <see cref="Models.ChallengeTask.PomodoroRepeats"/> is reached the task itself becomes
+    /// complete and XP is awarded (once) — same as <see cref="MarkTaskCompleteAsync"/> for a
+    /// Standard task. Safe to call more times than the target; extra calls are no-ops. Returns
+    /// the new repeats-completed count.
+    /// </summary>
+    Task<int> CompletePomodoroRepeatAsync(int taskId, DateTime date);
     Task<List<TaskCompletion>> GetTodayCompletionsAsync(int challengeId);
     Task<List<TaskCompletion>> GetCompletionsForDateAsync(int challengeId, DateTime date);
     Task<bool> IsTaskCompletedAsync(int taskId, DateTime date);

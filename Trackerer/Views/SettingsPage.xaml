@@ -12,8 +12,9 @@
         <VerticalStackLayout Padding="20" Spacing="20">
 
             <!-- Current Challenge -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Current Challenge"
@@ -67,11 +68,12 @@
                                 BackgroundColor="Red"/>
                     </VerticalStackLayout>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
             <!-- Create New Challenge -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Create New Challenge" 
@@ -101,11 +103,12 @@
                             Command="{Binding CreateChallengeCommand}"
                             BackgroundColor="{StaticResource Primary}"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
             <!-- Task Management -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <HorizontalStackLayout Spacing="10">
@@ -133,10 +136,11 @@
                                         </SwipeItems>
                                     </SwipeView.RightItems>
 
-                                    <Frame Margin="0,5"
+                                    <Border Margin="0,5"
                                            Padding="15"
-                                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
-                                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}">
+                                           Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                           StrokeThickness="1">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <controls:TaskIconView Grid.Column="0"
                                                   IconKind="{Binding IconKind}"
@@ -149,9 +153,13 @@
 
                                             <VerticalStackLayout Grid.Column="1">
                                                 <Label Text="{Binding Name}" FontSize="16"/>
-                                                <Label Text="{Binding XpReward, StringFormat='{0} XP'}" 
-                                                       FontSize="12" 
+                                                <Label Text="{Binding XpReward, StringFormat='{0} XP'}"
+                                                       FontSize="12"
                                                        TextColor="{StaticResource Primary}"/>
+                                                <Label Text="{Binding PomodoroSummaryText}"
+                                                       FontSize="11"
+                                                       TextColor="Gray"
+                                                       IsVisible="{Binding IsPomodoro}"/>
                                             </VerticalStackLayout>
 
                                             <Button Grid.Column="2" 
@@ -160,7 +168,7 @@
                                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:SettingsViewModel}}, Path=EditTaskCommand}"
                                                    CommandParameter="{Binding .}"/>
                                         </Grid>
-                                    </Frame>
+                                    </Border>
                                 </SwipeView>
                             </DataTemplate>
                         </CollectionView.ItemTemplate>
@@ -173,7 +181,7 @@
                         </CollectionView.EmptyView>
                     </CollectionView>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -59,6 +59,7 @@ namespace Trackerer
             builder.Services.AddTransient<StatisticsViewModel>();
             builder.Services.AddTransient<SettingsViewModel>();
             builder.Services.AddTransient<TaskEditorViewModel>();
+            builder.Services.AddTransient<PomodoroSessionViewModel>();
 
             // Pages
             builder.Services.AddTransient<DashboardPage>();
@@ -67,6 +68,7 @@ namespace Trackerer
             builder.Services.AddTransient<StatisticsPage>();
             builder.Services.AddTransient<SettingsPage>();
             builder.Services.AddTransient<TaskEditorPage>();
+            builder.Services.AddTransient<PomodoroSessionPage>();
 
             return builder.Build();
         }

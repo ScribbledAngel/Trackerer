@@ -31,6 +31,18 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     private int _xpReward = 10;
 
     [ObservableProperty]
+    private TaskType _taskType = TaskType.Standard;
+
+    [ObservableProperty]
+    private int _pomodoroWorkMinutes = 25;
+
+    [ObservableProperty]
+    private int _pomodoroRestMinutes = 5;
+
+    [ObservableProperty]
+    private int _pomodoroRepeats = 4;
+
+    [ObservableProperty]
     private bool _isRequired;
 
     [ObservableProperty]
@@ -49,11 +61,20 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     public bool IsCustomIconMode => IconMode == IconKind.Custom;
     public bool IsDrawingIconMode => IconMode == IconKind.Drawing;
 
+    public bool IsStandardTaskType => TaskType == TaskType.Standard;
+    public bool IsPomodoroTaskType => TaskType == TaskType.Pomodoro;
+
     partial void OnIconModeChanged(IconKind value)
     {
         OnPropertyChanged(nameof(IsPresetIconMode));
         OnPropertyChanged(nameof(IsCustomIconMode));
         OnPropertyChanged(nameof(IsDrawingIconMode));
+    }
+
+    partial void OnTaskTypeChanged(TaskType value)
+    {
+        OnPropertyChanged(nameof(IsStandardTaskType));
+        OnPropertyChanged(nameof(IsPomodoroTaskType));
     }
 
     public TaskEditorViewModel(ITaskService taskService)
@@ -97,6 +118,10 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 CustomIconText = task.CustomIconText;
                 IconDrawingData = task.IconDrawingData;
                 XpReward = task.XpReward;
+                TaskType = task.TaskType;
+                PomodoroWorkMinutes = task.PomodoroWorkMinutes;
+                PomodoroRestMinutes = task.PomodoroRestMinutes;
+                PomodoroRepeats = task.PomodoroRepeats;
                 IsRequired = task.IsRequired;
                 AutoCompleteOnPhoto = task.AutoCompleteOnPhoto;
                 UpdateIconChoiceSelection();
@@ -127,6 +152,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     }
 
     [RelayCommand]
+    private void SetTaskType(TaskType type)
+    {
+        TaskType = type;
+    }
+
+    [RelayCommand]
     private async Task SaveTaskAsync()
     {
         if (string.IsNullOrWhiteSpace(Name))
@@ -139,6 +170,25 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
         {
             await Shell.Current.DisplayAlert("Error", "Please enter some text or an emoji for the icon", "OK");
             return;
+        }
+
+        if (TaskType == TaskType.Pomodoro)
+        {
+            if (PomodoroWorkMinutes < 1)
+            {
+                await Shell.Current.DisplayAlert("Error", "Work time must be at least 1 minute", "OK");
+                return;
+            }
+            if (PomodoroRestMinutes < 0)
+            {
+                await Shell.Current.DisplayAlert("Error", "Rest time can't be negative", "OK");
+                return;
+            }
+            if (PomodoroRepeats < 1)
+            {
+                await Shell.Current.DisplayAlert("Error", "Repeats must be at least 1", "OK");
+                return;
+            }
         }
 
         if (!_challengeId.HasValue)
@@ -158,6 +208,10 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 task.CustomIconText = CustomIconText;
                 task.IconDrawingData = IconDrawingData;
                 task.XpReward = XpReward;
+                task.TaskType = TaskType;
+                task.PomodoroWorkMinutes = PomodoroWorkMinutes;
+                task.PomodoroRestMinutes = PomodoroRestMinutes;
+                task.PomodoroRepeats = PomodoroRepeats;
                 task.IsRequired = IsRequired;
                 task.AutoCompleteOnPhoto = AutoCompleteOnPhoto;
                 await _taskService.UpdateTaskAsync(task);
@@ -174,6 +228,10 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 CustomIconText = CustomIconText,
                 IconDrawingData = IconDrawingData,
                 XpReward = XpReward,
+                TaskType = TaskType,
+                PomodoroWorkMinutes = PomodoroWorkMinutes,
+                PomodoroRestMinutes = PomodoroRestMinutes,
+                PomodoroRepeats = PomodoroRepeats,
                 IsRequired = IsRequired,
                 AutoCompleteOnPhoto = AutoCompleteOnPhoto,
                 SortOrder = 0,

@@ -26,6 +26,18 @@ public class ChallengeTask
 
     public int XpReward { get; set; }
 
+    /// <summary>Whether this is a plain checkbox task or a Pomodoro-style focus timer.</summary>
+    public TaskType TaskType { get; set; } = TaskType.Standard;
+
+    /// <summary>Minutes of focused work per repeat. Only used when <see cref="TaskType"/> is Pomodoro.</summary>
+    public int PomodoroWorkMinutes { get; set; } = 25;
+
+    /// <summary>Minutes of rest per repeat — can be 0. Only used when <see cref="TaskType"/> is Pomodoro.</summary>
+    public int PomodoroRestMinutes { get; set; } = 5;
+
+    /// <summary>How many work/rest repeats make up one day's completion. Only used when <see cref="TaskType"/> is Pomodoro.</summary>
+    public int PomodoroRepeats { get; set; } = 4;
+
     public bool IsRequired { get; set; }
 
     /// <summary>
@@ -39,4 +51,12 @@ public class ChallengeTask
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; }
+
+    [Ignore]
+    public bool IsPomodoro => TaskType == TaskType.Pomodoro;
+
+    [Ignore]
+    public string PomodoroSummaryText => PomodoroRestMinutes > 0
+        ? $"{PomodoroWorkMinutes}m work / {PomodoroRestMinutes}m rest x{PomodoroRepeats}"
+        : $"{PomodoroWorkMinutes}m work x{PomodoroRepeats}";
 }

@@ -172,6 +172,54 @@ public class TaskService : ITaskService
         return true;
     }
 
+    public async Task<int> CompletePomodoroRepeatAsync(int taskId, DateTime date)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return 0;
+
+        var normalizedDate = date.Date;
+        var completion = await _taskCompletionRepository.GetCompletionAsync(taskId, normalizedDate);
+
+        if (completion == null)
+        {
+            completion = new TaskCompletion
+            {
+                TaskId = taskId,
+                Date = normalizedDate,
+                Completed = false,
+                RepeatsCompleted = 0,
+                XpEarned = 0
+            };
+            await _taskCompletionRepository.InsertAsync(completion);
+        }
+
+        if (completion.RepeatsCompleted >= task.PomodoroRepeats)
+        {
+            // Already fully done for today — nothing left to record.
+            return completion.RepeatsCompleted;
+        }
+
+        completion.RepeatsCompleted++;
+
+        var justCompleted = !completion.Completed && completion.RepeatsCompleted >= task.PomodoroRepeats;
+        if (justCompleted)
+        {
+            completion.Completed = true;
+            completion.CompletedAt = DateTime.Now;
+            completion.XpEarned = task.XpReward;
+        }
+
+        await _taskCompletionRepository.UpdateAsync(completion);
+
+        if (justCompleted)
+        {
+            await _xpService.AwardXpAsync(task.ChallengeId, task.XpReward);
+            await UpdateDailyProgressAsync(task.ChallengeId, normalizedDate);
+        }
+
+        return completion.RepeatsCompleted;
+    }
+
     public async Task SyncPhotoTaskCompletionsAsync(int challengeId, DateTime date)
     {
         var normalizedDate = date.Date;

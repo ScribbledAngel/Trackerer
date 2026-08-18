@@ -47,56 +47,97 @@
                             </SwipeItems>
                         </SwipeView.RightItems>
 
-                        <Frame Margin="0,5" 
-                               Padding="15" 
-                               BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                        <Border Margin="0,5"
+                               Padding="15"
+                               Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                               CornerRadius="10">
-                            <Frame.GestureRecognizers>
+                               StrokeThickness="1"
+                               StrokeShape="RoundRectangle 10">
+                            <Border.GestureRecognizers>
                                 <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TasksViewModel}}, Path=ToggleTaskCommand}"
                                                      CommandParameter="{Binding .}"/>
-                            </Frame.GestureRecognizers>
+                            </Border.GestureRecognizers>
 
-                            <Grid ColumnDefinitions="Auto,*,Auto,Auto">
-                                <!-- Icon -->
-                                <controls:TaskIconView Grid.Column="0"
-                                      IconKind="{Binding Task.IconKind}"
-                                      PresetIcon="{Binding Task.Icon}"
-                                      CustomText="{Binding Task.CustomIconText}"
-                                      DrawingData="{Binding Task.IconDrawingData}"
-                                      IconSize="28"
-                                      VerticalOptions="Center"
-                                      Margin="0,0,15,0"/>
+                            <VerticalStackLayout Spacing="10">
+                                <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                                    <!-- Icon -->
+                                    <controls:TaskIconView Grid.Column="0"
+                                          IconKind="{Binding Task.IconKind}"
+                                          PresetIcon="{Binding Task.Icon}"
+                                          CustomText="{Binding Task.CustomIconText}"
+                                          DrawingData="{Binding Task.IconDrawingData}"
+                                          IconSize="28"
+                                          VerticalOptions="Center"
+                                          Margin="0,0,15,0"/>
 
-                                <!-- Task Name -->
-                                <Label Grid.Column="1" 
-                                      Text="{Binding Task.Name}" 
-                                      FontSize="16"
-                                      VerticalOptions="Center">
-                                    <Label.Triggers>
-                                        <DataTrigger TargetType="Label" 
-                                                    Binding="{Binding IsCompleted}" 
-                                                    Value="True">
-                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                            <Setter Property="Opacity" Value="0.6"/>
-                                        </DataTrigger>
-                                    </Label.Triggers>
-                                </Label>
+                                    <!-- Task Name -->
+                                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                        <Label Text="{Binding Task.Name}"
+                                              FontSize="16">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label"
+                                                            Binding="{Binding IsCompleted}"
+                                                            Value="True">
+                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                    <Setter Property="Opacity" Value="0.6"/>
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                        <Label Text="{Binding Task.PomodoroSummaryText}"
+                                               FontSize="12"
+                                               TextColor="Gray"
+                                               IsVisible="{Binding IsPomodoro}"/>
+                                    </VerticalStackLayout>
 
-                                <!-- XP -->
-                                <Label Grid.Column="2" 
-                                      Text="{Binding XpText}" 
-                                      FontSize="14"
-                                      TextColor="{StaticResource Primary}"
-                                      VerticalOptions="Center"
-                                      Margin="10,0"/>
+                                    <!-- XP -->
+                                    <Label Grid.Column="2"
+                                          Text="{Binding XpText}"
+                                          FontSize="14"
+                                          TextColor="{StaticResource Primary}"
+                                          VerticalOptions="Center"
+                                          Margin="10,0"/>
 
-                                <!-- Checkbox -->
-                                <CheckBox Grid.Column="3" 
-                                         IsChecked="{Binding IsCompleted}"
-                                         VerticalOptions="Center"/>
-                            </Grid>
-                        </Frame>
+                                    <!-- Checkbox (Standard tasks only) -->
+                                    <CheckBox Grid.Column="3"
+                                             IsChecked="{Binding IsCompleted}"
+                                             VerticalOptions="Center"
+                                             IsVisible="{Binding IsStandard}"/>
+                                </Grid>
+
+                                <!-- Repeat dots (Pomodoro tasks only) — tapping anywhere on the
+                                     card (via the outer Border's gesture recognizer) opens the
+                                     live session; these are display-only. -->
+                                <FlexLayout Wrap="Wrap"
+                                            Direction="Row"
+                                            IsVisible="{Binding IsPomodoro}"
+                                            InputTransparent="True"
+                                            BindableLayout.ItemsSource="{Binding RepeatDots}">
+                                    <BindableLayout.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:PomodoroRepeatDotViewModel">
+                                            <Border StrokeShape="RoundRectangle 16"
+                                                   Padding="0"
+                                                   Margin="0,0,8,0"
+                                                   HeightRequest="32"
+                                                   WidthRequest="32"
+                                                   Stroke="{StaticResource Primary}"
+                                                   StrokeThickness="1"
+                                                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}">
+                                                <Border.Triggers>
+                                                    <DataTrigger TargetType="Border" Binding="{Binding IsDone}" Value="True">
+                                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                                    </DataTrigger>
+                                                </Border.Triggers>
+                                                <Label Text="✓"
+                                                       FontSize="16"
+                                                       HorizontalOptions="Center"
+                                                       VerticalOptions="Center"
+                                                       IsVisible="{Binding IsDone}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </BindableLayout.ItemTemplate>
+                                </FlexLayout>
+                            </VerticalStackLayout>
+                        </Border>
                     </SwipeView>
                 </DataTemplate>
             </CollectionView.ItemTemplate>

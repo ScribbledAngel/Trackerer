@@ -18,4 +18,11 @@ public class TaskCompletion
     public DateTime? CompletedAt { get; set; }
 
     public int XpEarned { get; set; }
+
+    /// <summary>
+    /// For Pomodoro tasks: how many of <see cref="ChallengeTask.PomodoroRepeats"/> have been
+    /// completed today. <see cref="Completed"/> becomes true once this reaches the target.
+    /// Unused (stays 0) for Standard tasks.
+    /// </summary>
+    public int RepeatsCompleted { get; set; }
 }

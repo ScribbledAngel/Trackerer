@@ -18,6 +18,65 @@
                        Placeholder="Enter task name"/>
             </VerticalStackLayout>
 
+            <!-- Task Type -->
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Task Type" FontSize="16" FontAttributes="Bold"/>
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Standard (checkbox)"
+                            FontSize="13"
+                            Padding="14,8"
+                            Command="{Binding SetTaskTypeCommand}"
+                            CommandParameter="{x:Static models:TaskType.Standard}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding TaskType}" Value="{x:Static models:TaskType.Standard}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="🍅 Pomodoro"
+                            FontSize="13"
+                            Padding="14,8"
+                            Command="{Binding SetTaskTypeCommand}"
+                            CommandParameter="{x:Static models:TaskType.Pomodoro}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding TaskType}" Value="{x:Static models:TaskType.Pomodoro}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </HorizontalStackLayout>
+
+                <!-- Pomodoro config -->
+                <VerticalStackLayout Spacing="15" IsVisible="{Binding IsPomodoroTaskType}" Margin="0,10,0,0">
+                    <Label Text="Each repeat auto-completes only if you stay on the live timer screen for the whole work period. Leaving during work fails that repeat; you can leave freely during rest."
+                           FontSize="12" TextColor="Gray"/>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Work (minutes)" FontSize="14"/>
+                        <HorizontalStackLayout Spacing="10">
+                            <Stepper Value="{Binding PomodoroWorkMinutes}" Minimum="1" Maximum="120" Increment="1"/>
+                            <Label Text="{Binding PomodoroWorkMinutes, StringFormat='{0} min'}" VerticalOptions="Center" FontSize="16"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Rest (minutes, can be 0)" FontSize="14"/>
+                        <HorizontalStackLayout Spacing="10">
+                            <Stepper Value="{Binding PomodoroRestMinutes}" Minimum="0" Maximum="60" Increment="1"/>
+                            <Label Text="{Binding PomodoroRestMinutes, StringFormat='{0} min'}" VerticalOptions="Center" FontSize="16"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Spacing="5">
+                        <Label Text="Repeats" FontSize="14"/>
+                        <HorizontalStackLayout Spacing="10">
+                            <Stepper Value="{Binding PomodoroRepeats}" Minimum="1" Maximum="20" Increment="1"/>
+                            <Label Text="{Binding PomodoroRepeats, StringFormat='{0}x'}" VerticalOptions="Center" FontSize="16"/>
+                        </HorizontalStackLayout>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+
             <!-- Icon Selector -->
             <VerticalStackLayout Spacing="10">
                 <HorizontalStackLayout Spacing="12">
@@ -148,8 +207,8 @@
                        VerticalOptions="Center"/>
             </HorizontalStackLayout>
 
-            <!-- Auto-complete on Photo Flag -->
-            <HorizontalStackLayout Spacing="10">
+            <!-- Auto-complete on Photo Flag (Standard tasks only — doesn't make sense for Pomodoro) -->
+            <HorizontalStackLayout Spacing="10" IsVisible="{Binding IsStandardTaskType}">
                 <CheckBox IsChecked="{Binding AutoCompleteOnPhoto}"/>
                 <Label Text="📷 Auto-complete when a photo is taken"
                        FontSize="14"
