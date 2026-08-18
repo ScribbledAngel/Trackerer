@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Trackerer.Models;
@@ -18,10 +19,22 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     private TaskIcon _selectedIcon = TaskIcon.Default;
 
     [ObservableProperty]
+    private IconKind _iconMode = IconKind.Preset;
+
+    [ObservableProperty]
+    private string? _customIconText;
+
+    [ObservableProperty]
+    private string? _iconDrawingData;
+
+    [ObservableProperty]
     private int _xpReward = 10;
 
     [ObservableProperty]
     private bool _isRequired;
+
+    [ObservableProperty]
+    private bool _autoCompleteOnPhoto;
 
     [ObservableProperty]
     private bool _isEditMode;
@@ -29,11 +42,24 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     [ObservableProperty]
     private string _title = "Add Task";
 
-    public List<TaskIcon> AvailableIcons { get; } = Enum.GetValues<TaskIcon>().ToList();
+    public ObservableCollection<IconChoiceViewModel> IconChoices { get; } =
+        new(TaskIconGlyphs.All.Select(kv => new IconChoiceViewModel(kv.Key, kv.Value)));
+
+    public bool IsPresetIconMode => IconMode == IconKind.Preset;
+    public bool IsCustomIconMode => IconMode == IconKind.Custom;
+    public bool IsDrawingIconMode => IconMode == IconKind.Drawing;
+
+    partial void OnIconModeChanged(IconKind value)
+    {
+        OnPropertyChanged(nameof(IsPresetIconMode));
+        OnPropertyChanged(nameof(IsCustomIconMode));
+        OnPropertyChanged(nameof(IsDrawingIconMode));
+    }
 
     public TaskEditorViewModel(ITaskService taskService)
     {
         _taskService = taskService;
+        UpdateIconChoiceSelection();
     }
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
@@ -67,10 +93,37 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 _challengeId = task.ChallengeId;
                 Name = task.Name;
                 SelectedIcon = task.Icon;
+                IconMode = task.IconKind;
+                CustomIconText = task.CustomIconText;
+                IconDrawingData = task.IconDrawingData;
                 XpReward = task.XpReward;
                 IsRequired = task.IsRequired;
+                AutoCompleteOnPhoto = task.AutoCompleteOnPhoto;
+                UpdateIconChoiceSelection();
             }
         }
+    }
+
+    private void UpdateIconChoiceSelection()
+    {
+        foreach (var choice in IconChoices)
+        {
+            choice.IsSelected = choice.Value == SelectedIcon;
+        }
+    }
+
+    [RelayCommand]
+    private void SelectPresetIcon(TaskIcon icon)
+    {
+        SelectedIcon = icon;
+        IconMode = IconKind.Preset;
+        UpdateIconChoiceSelection();
+    }
+
+    [RelayCommand]
+    private void SetIconMode(IconKind mode)
+    {
+        IconMode = mode;
     }
 
     [RelayCommand]
@@ -79,6 +132,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
         if (string.IsNullOrWhiteSpace(Name))
         {
             await Shell.Current.DisplayAlert("Error", "Please enter a task name", "OK");
+            return;
+        }
+
+        if (IconMode == IconKind.Custom && string.IsNullOrWhiteSpace(CustomIconText))
+        {
+            await Shell.Current.DisplayAlert("Error", "Please enter some text or an emoji for the icon", "OK");
             return;
         }
 
@@ -95,8 +154,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
             {
                 task.Name = Name;
                 task.Icon = SelectedIcon;
+                task.IconKind = IconMode;
+                task.CustomIconText = CustomIconText;
+                task.IconDrawingData = IconDrawingData;
                 task.XpReward = XpReward;
                 task.IsRequired = IsRequired;
+                task.AutoCompleteOnPhoto = AutoCompleteOnPhoto;
                 await _taskService.UpdateTaskAsync(task);
             }
         }
@@ -107,8 +170,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 ChallengeId = _challengeId.Value,
                 Name = Name,
                 Icon = SelectedIcon,
+                IconKind = IconMode,
+                CustomIconText = CustomIconText,
+                IconDrawingData = IconDrawingData,
                 XpReward = XpReward,
                 IsRequired = IsRequired,
+                AutoCompleteOnPhoto = AutoCompleteOnPhoto,
                 SortOrder = 0,
                 IsActive = true,
                 CreatedAt = DateTime.Now
@@ -123,5 +190,21 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     private async Task CancelAsync()
     {
         await Shell.Current.GoToAsync("..");
+    }
+}
+
+/// <summary>One selectable cell in the preset-icon grid shown in the task editor.</summary>
+public partial class IconChoiceViewModel : ObservableObject
+{
+    public TaskIcon Value { get; }
+    public string Glyph { get; }
+
+    [ObservableProperty]
+    private bool _isSelected;
+
+    public IconChoiceViewModel(TaskIcon value, string glyph)
+    {
+        Value = value;
+        Glyph = glyph;
     }
 }

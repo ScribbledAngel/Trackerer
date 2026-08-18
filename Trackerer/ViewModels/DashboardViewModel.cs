@@ -79,6 +79,10 @@ public partial class DashboardViewModel : ObservableObject
                         "OK");
                 }
 
+                // Reconcile "photo" tasks in case a photo was taken without the Tasks tab
+                // having been opened since (see ChallengeTask.AutoCompleteOnPhoto).
+                await _taskService.SyncPhotoTaskCompletionsAsync(CurrentChallenge.Id, DateTime.Today);
+
                 CurrentDay = CurrentChallenge!.CurrentDay;
                 CurrentXp = await _xpService.GetCurrentXpAsync(CurrentChallenge.Id);
                 CurrentLevel = await _xpService.GetCurrentLevelAsync(CurrentChallenge.Id);

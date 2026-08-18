@@ -84,7 +84,7 @@ public class ChallengeService : IChallengeService
             new ChallengeTask { Name = "Follow a Diet (no cheat meals, no alcohol)", Icon = TaskIcon.Apple, XpReward = 15, IsRequired = true, SortOrder = 3 },
             new ChallengeTask { Name = "Drink 1 Gallon of Water", Icon = TaskIcon.Water, XpReward = 15, IsRequired = true, SortOrder = 4 },
             new ChallengeTask { Name = "Read 10 Pages (non-fiction)", Icon = TaskIcon.Book, XpReward = 15, IsRequired = true, SortOrder = 5 },
-            new ChallengeTask { Name = "Take a Progress Photo", Icon = TaskIcon.Camera, XpReward = 15, IsRequired = true, SortOrder = 6 },
+            new ChallengeTask { Name = "Take a Progress Photo", Icon = TaskIcon.Camera, XpReward = 15, IsRequired = true, AutoCompleteOnPhoto = true, SortOrder = 6 },
         };
 
         foreach (var task in defaultTasks)

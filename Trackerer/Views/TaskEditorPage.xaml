@@ -2,6 +2,8 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:models="clr-namespace:Trackerer.Models"
+             xmlns:controls="clr-namespace:Trackerer.Controls"
              x:Class="Trackerer.Views.TaskEditorPage"
              x:DataType="vm:TaskEditorViewModel"
              Title="{Binding Title}">
@@ -12,26 +14,127 @@
             <!-- Task Name -->
             <VerticalStackLayout Spacing="5">
                 <Label Text="Task Name" FontSize="16" FontAttributes="Bold"/>
-                <Entry Text="{Binding Name}" 
+                <Entry Text="{Binding Name}"
                        Placeholder="Enter task name"/>
             </VerticalStackLayout>
 
             <!-- Icon Selector -->
-            <VerticalStackLayout Spacing="5">
-                <Label Text="Icon" FontSize="16" FontAttributes="Bold"/>
-                <Picker ItemsSource="{Binding AvailableIcons}" 
-                        SelectedItem="{Binding SelectedIcon}"/>
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="12">
+                    <Label Text="Icon" FontSize="16" FontAttributes="Bold" VerticalOptions="Center"/>
+                    <controls:TaskIconView IconKind="{Binding IconMode}"
+                                           PresetIcon="{Binding SelectedIcon}"
+                                           CustomText="{Binding CustomIconText}"
+                                           DrawingData="{Binding IconDrawingData}"
+                                           IconSize="36"/>
+                </HorizontalStackLayout>
+
+                <!-- Icon mode switch -->
+                <HorizontalStackLayout Spacing="10">
+                    <Button Text="Preset"
+                            FontSize="13"
+                            Padding="14,8"
+                            Command="{Binding SetIconModeCommand}"
+                            CommandParameter="{x:Static models:IconKind.Preset}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IconMode}" Value="{x:Static models:IconKind.Preset}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Custom Text"
+                            FontSize="13"
+                            Padding="14,8"
+                            Command="{Binding SetIconModeCommand}"
+                            CommandParameter="{x:Static models:IconKind.Custom}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IconMode}" Value="{x:Static models:IconKind.Custom}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Draw"
+                            FontSize="13"
+                            Padding="14,8"
+                            Command="{Binding SetIconModeCommand}"
+                            CommandParameter="{x:Static models:IconKind.Drawing}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding IconMode}" Value="{x:Static models:IconKind.Drawing}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </HorizontalStackLayout>
+
+                <!-- Preset icon grid -->
+                <FlexLayout Wrap="Wrap"
+                            Direction="Row"
+                            IsVisible="{Binding IsPresetIconMode}"
+                            BindableLayout.ItemsSource="{Binding IconChoices}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IconChoiceViewModel">
+                            <Frame CornerRadius="8"
+                                   BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                   Margin="4"
+                                   Padding="0"
+                                   HasShadow="False"
+                                   HeightRequest="46"
+                                   WidthRequest="46">
+                                <Frame.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaskEditorViewModel}}, Path=SelectPresetIconCommand}"
+                                                          CommandParameter="{Binding Value}"/>
+                                </Frame.GestureRecognizers>
+                                <Frame.Triggers>
+                                    <DataTrigger TargetType="Frame" Binding="{Binding IsSelected}" Value="True">
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                                        <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                    </DataTrigger>
+                                </Frame.Triggers>
+                                <Label Text="{Binding Glyph}"
+                                       FontSize="22"
+                                       HorizontalOptions="Center"
+                                       VerticalOptions="Center"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalTextAlignment="Center"/>
+                            </Frame>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+
+                <!-- Custom text/emoji -->
+                <Entry Text="{Binding CustomIconText}"
+                       Placeholder="Type any text or emoji, e.g. 🐶 or GYM"
+                       IsVisible="{Binding IsCustomIconMode}"/>
+
+                <!-- Draw your own icon -->
+                <VerticalStackLayout Spacing="8" IsVisible="{Binding IsDrawingIconMode}">
+                    <Frame CornerRadius="12"
+                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                           HasShadow="False"
+                           HeightRequest="160"
+                           WidthRequest="160"
+                           HorizontalOptions="Start"
+                           Padding="0">
+                        <controls:IconDrawingPad x:Name="DrawingPad"/>
+                    </Frame>
+                    <Button Text="Clear Drawing"
+                            FontSize="13"
+                            HorizontalOptions="Start"
+                            Clicked="OnClearDrawingClicked"/>
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
             <!-- XP Reward -->
             <VerticalStackLayout Spacing="5">
                 <Label Text="XP Reward" FontSize="16" FontAttributes="Bold"/>
                 <HorizontalStackLayout Spacing="10">
-                    <Stepper Value="{Binding XpReward}" 
-                            Minimum="1" 
+                    <Stepper Value="{Binding XpReward}"
+                            Minimum="1"
                             Maximum="100"
                             Increment="5"/>
-                    <Label Text="{Binding XpReward, StringFormat='{0} XP'}" 
+                    <Label Text="{Binding XpReward, StringFormat='{0} XP'}"
                            VerticalOptions="Center"
                            FontSize="16"/>
                 </HorizontalStackLayout>
@@ -40,19 +143,27 @@
             <!-- Required Flag -->
             <HorizontalStackLayout Spacing="10">
                 <CheckBox IsChecked="{Binding IsRequired}"/>
-                <Label Text="Required (must complete for streak)" 
+                <Label Text="Required (must complete for streak)"
+                       FontSize="14"
+                       VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+
+            <!-- Auto-complete on Photo Flag -->
+            <HorizontalStackLayout Spacing="10">
+                <CheckBox IsChecked="{Binding AutoCompleteOnPhoto}"/>
+                <Label Text="📷 Auto-complete when a photo is taken"
                        FontSize="14"
                        VerticalOptions="Center"/>
             </HorizontalStackLayout>
 
             <!-- Buttons -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,20,0,0">
-                <Button Grid.Column="0" 
-                        Text="Cancel" 
+                <Button Grid.Column="0"
+                        Text="Cancel"
                         Command="{Binding CancelCommand}"
                         BackgroundColor="Gray"/>
-                <Button Grid.Column="1" 
-                        Text="Save" 
+                <Button Grid.Column="1"
+                        Text="Save"
                         Command="{Binding SaveTaskCommand}"
                         BackgroundColor="{StaticResource Primary}"/>
             </Grid>

@@ -8,16 +8,19 @@ public class PhotoService : IPhotoService
     private readonly IPhotoRepository _photoRepository;
     private readonly IDailyProgressRepository _dailyProgressRepository;
     private readonly IPermissionService _permissionService;
+    private readonly ITaskService _taskService;
     private readonly string _photoStoragePath;
 
     public PhotoService(
-        IPhotoRepository photoRepository, 
+        IPhotoRepository photoRepository,
         IDailyProgressRepository dailyProgressRepository,
-        IPermissionService permissionService)
+        IPermissionService permissionService,
+        ITaskService taskService)
     {
         _photoRepository = photoRepository;
         _dailyProgressRepository = dailyProgressRepository;
         _permissionService = permissionService;
+        _taskService = taskService;
         _photoStoragePath = Path.Combine(FileSystem.AppDataDirectory, "Photos");
 
         // Ensure directory exists
@@ -160,6 +163,9 @@ public class PhotoService : IPhotoService
 
         // Update daily progress
         await UpdatePhotoCountAsync(challengeId, date.Date);
+
+        // Auto-complete any "photo" task (see ChallengeTask.AutoCompleteOnPhoto) for this day.
+        await _taskService.SyncPhotoTaskCompletionsAsync(challengeId, date.Date);
 
         return photo;
     }

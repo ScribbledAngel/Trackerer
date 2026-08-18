@@ -8,17 +8,20 @@ public class TaskService : ITaskService
     private readonly ITaskRepository _taskRepository;
     private readonly ITaskCompletionRepository _taskCompletionRepository;
     private readonly IDailyProgressRepository _dailyProgressRepository;
+    private readonly IPhotoRepository _photoRepository;
     private readonly IXpService _xpService;
 
     public TaskService(
         ITaskRepository taskRepository,
         ITaskCompletionRepository taskCompletionRepository,
         IDailyProgressRepository dailyProgressRepository,
+        IPhotoRepository photoRepository,
         IXpService xpService)
     {
         _taskRepository = taskRepository;
         _taskCompletionRepository = taskCompletionRepository;
         _dailyProgressRepository = dailyProgressRepository;
+        _photoRepository = photoRepository;
         _xpService = xpService;
     }
 
@@ -100,6 +103,63 @@ public class TaskService : ITaskService
         await UpdateDailyProgressAsync(task.ChallengeId, normalizedDate);
 
         return true;
+    }
+
+    public async Task<bool> MarkTaskCompleteAsync(int taskId, DateTime date)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return false;
+
+        var normalizedDate = date.Date;
+        var completion = await _taskCompletionRepository.GetCompletionAsync(taskId, normalizedDate);
+
+        if (completion != null && completion.Completed)
+        {
+            // Already complete — nothing to do, and importantly we must NOT flip it back
+            // off the way ToggleTaskCompletionAsync would.
+            return false;
+        }
+
+        if (completion == null)
+        {
+            completion = new TaskCompletion
+            {
+                TaskId = taskId,
+                Date = normalizedDate,
+                Completed = true,
+                CompletedAt = DateTime.Now,
+                XpEarned = task.XpReward
+            };
+            await _taskCompletionRepository.InsertAsync(completion);
+        }
+        else
+        {
+            completion.Completed = true;
+            completion.CompletedAt = DateTime.Now;
+            completion.XpEarned = task.XpReward;
+            await _taskCompletionRepository.UpdateAsync(completion);
+        }
+
+        await _xpService.AwardXpAsync(task.ChallengeId, task.XpReward);
+        await UpdateDailyProgressAsync(task.ChallengeId, normalizedDate);
+        return true;
+    }
+
+    public async Task SyncPhotoTaskCompletionsAsync(int challengeId, DateTime date)
+    {
+        var normalizedDate = date.Date;
+
+        // Nothing to reconcile if no photo exists yet for this day.
+        var photos = await _photoRepository.GetPhotosForDateAsync(challengeId, normalizedDate);
+        if (photos.Count == 0) return;
+
+        var photoTasks = (await _taskRepository.GetActiveTasksForChallengeAsync(challengeId))
+            .Where(t => t.AutoCompleteOnPhoto);
+
+        foreach (var task in photoTasks)
+        {
+            await MarkTaskCompleteAsync(task.Id, normalizedDate);
+        }
     }
 
     public async Task<List<TaskCompletion>> GetTodayCompletionsAsync(int challengeId)

@@ -12,12 +12,25 @@ public class TaskCompletionRepository : Repository<TaskCompletion>, ITaskComplet
     {
         await EnsureInitializedAsync();
         var normalizedDate = date.Date;
-        var completions = await _database.QueryAsync<TaskCompletion>(
-            @"SELECT tc.* FROM TaskCompletion tc
-              INNER JOIN ChallengeTask t ON tc.TaskId = t.Id
-              WHERE DATE(tc.Date) = DATE(?) AND t.ChallengeId = ?",
-            normalizedDate, challengeId);
-        return completions;
+
+        // NOTE: this used to be one SQL query using SQLite's DATE() function
+        // (`WHERE DATE(tc.Date) = DATE(?)`), but sqlite-net-pcl stores DateTime columns as
+        // raw ticks, not ISO8601 text — DATE() on a tick value produces garbage and the
+        // WHERE silently matched nothing. No error, just "today's completions" always came
+        // back empty, which is why the Dashboard showed "0 tasks completed" even after XP
+        // had already been awarded for a real completion. Doing the join/filter in code
+        // instead, where the tick-based date comparison actually works.
+        var taskIds = (await _database.Table<ChallengeTask>()
+                .Where(t => t.ChallengeId == challengeId)
+                .ToListAsync())
+            .Select(t => t.Id)
+            .ToHashSet();
+        if (taskIds.Count == 0) return new List<TaskCompletion>();
+
+        var completions = await _database.Table<TaskCompletion>()
+            .Where(tc => tc.Date == normalizedDate)
+            .ToListAsync();
+        return completions.Where(tc => taskIds.Contains(tc.TaskId)).ToList();
     }
 
     public async Task<TaskCompletion?> GetCompletionAsync(int taskId, DateTime date)
@@ -41,11 +54,18 @@ public class TaskCompletionRepository : Repository<TaskCompletion>, ITaskComplet
         await EnsureInitializedAsync();
         var normalizedStart = startDate.Date;
         var normalizedEnd = endDate.Date;
-        var completions = await _database.QueryAsync<TaskCompletion>(
-            @"SELECT tc.* FROM TaskCompletion tc
-              INNER JOIN ChallengeTask t ON tc.TaskId = t.Id
-              WHERE DATE(tc.Date) >= DATE(?) AND DATE(tc.Date) <= DATE(?) AND t.ChallengeId = ?",
-            normalizedStart, normalizedEnd, challengeId);
-        return completions;
+
+        // See the comment in GetCompletionsForDateAsync — same DATE()-on-ticks bug, same fix.
+        var taskIds = (await _database.Table<ChallengeTask>()
+                .Where(t => t.ChallengeId == challengeId)
+                .ToListAsync())
+            .Select(t => t.Id)
+            .ToHashSet();
+        if (taskIds.Count == 0) return new List<TaskCompletion>();
+
+        var completions = await _database.Table<TaskCompletion>()
+            .Where(tc => tc.Date >= normalizedStart && tc.Date <= normalizedEnd)
+            .ToListAsync();
+        return completions.Where(tc => taskIds.Contains(tc.TaskId)).ToList();
     }
 }

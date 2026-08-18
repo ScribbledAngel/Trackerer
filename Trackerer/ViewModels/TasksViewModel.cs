@@ -40,6 +40,10 @@ public partial class TasksViewModel : ObservableObject
 
             if (CurrentChallenge != null)
             {
+                // Reconcile "photo" tasks in case a photo was captured/selected for this day
+                // through the Photos tab without the Tasks tab having been open at the time.
+                await _taskService.SyncPhotoTaskCompletionsAsync(CurrentChallenge.Id, SelectedDate);
+
                 var tasks = await _taskService.GetActiveTasksAsync(CurrentChallenge.Id);
                 var completions = await _taskService.GetCompletionsForDateAsync(CurrentChallenge.Id, SelectedDate);
 
@@ -103,7 +107,6 @@ public partial class TaskItemViewModel : ObservableObject
         _toggleCommand = toggleCommand;
     }
 
-    public string IconText => Task.Icon.ToString();
     public string XpText => $"{Task.XpReward} XP";
     public IRelayCommand<TaskItemViewModel> ToggleCommand => _toggleCommand;
 }
