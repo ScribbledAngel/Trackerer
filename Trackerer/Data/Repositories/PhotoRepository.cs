@@ -11,7 +11,10 @@ public class PhotoRepository : Repository<Photo>, IPhotoRepository
     public async Task<List<Photo>> GetPhotosForDateAsync(int challengeId, DateTime date)
     {
         var normalizedDate = date.Date;
-        var photos = await GetAsync(p => p.ChallengeId == challengeId && p.Date.Date == normalizedDate);
+        // p.Date is always stored pre-normalized to midnight, so compare it directly — a
+        // `.Date` member access here isn't SQL-translatable by sqlite-net-pcl and crashes
+        // (NotSupportedException: "Member access failed to compile expression").
+        var photos = await GetAsync(p => p.ChallengeId == challengeId && p.Date == normalizedDate);
         return photos.OrderByDescending(p => p.Timestamp).ToList();
     }
 
@@ -25,9 +28,9 @@ public class PhotoRepository : Repository<Photo>, IPhotoRepository
     {
         var normalizedStart = startDate.Date;
         var normalizedEnd = endDate.Date;
-        var photos = await GetAsync(p => p.ChallengeId == challengeId 
-            && p.Date.Date >= normalizedStart 
-            && p.Date.Date <= normalizedEnd);
+        var photos = await GetAsync(p => p.ChallengeId == challengeId
+            && p.Date >= normalizedStart
+            && p.Date <= normalizedEnd);
         return photos.OrderByDescending(p => p.Timestamp).ToList();
     }
 }

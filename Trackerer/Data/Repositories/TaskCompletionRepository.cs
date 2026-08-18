@@ -10,6 +10,7 @@ public class TaskCompletionRepository : Repository<TaskCompletion>, ITaskComplet
 
     public async Task<List<TaskCompletion>> GetCompletionsForDateAsync(DateTime date, int challengeId)
     {
+        await EnsureInitializedAsync();
         var normalizedDate = date.Date;
         var completions = await _database.QueryAsync<TaskCompletion>(
             @"SELECT tc.* FROM TaskCompletion tc
@@ -22,7 +23,12 @@ public class TaskCompletionRepository : Repository<TaskCompletion>, ITaskComplet
     public async Task<TaskCompletion?> GetCompletionAsync(int taskId, DateTime date)
     {
         var normalizedDate = date.Date;
-        return await GetFirstOrDefaultAsync(tc => tc.TaskId == taskId && tc.Date.Date == normalizedDate);
+        // NOTE: tc.Date is always stored already normalized to midnight (see TaskService),
+        // so we compare it directly. sqlite-net-pcl's LINQ-to-SQL translator can't compile a
+        // `.Date` member access inside the predicate itself — that throws NotSupportedException
+        // ("Member access failed to compile expression") the moment this runs, which crashed
+        // the app the instant a task checkbox was tapped.
+        return await GetFirstOrDefaultAsync(tc => tc.TaskId == taskId && tc.Date == normalizedDate);
     }
 
     public async Task<List<TaskCompletion>> GetCompletionsForTaskAsync(int taskId)
@@ -32,6 +38,7 @@ public class TaskCompletionRepository : Repository<TaskCompletion>, ITaskComplet
 
     public async Task<List<TaskCompletion>> GetCompletionsForDateRangeAsync(DateTime startDate, DateTime endDate, int challengeId)
     {
+        await EnsureInitializedAsync();
         var normalizedStart = startDate.Date;
         var normalizedEnd = endDate.Date;
         var completions = await _database.QueryAsync<TaskCompletion>(

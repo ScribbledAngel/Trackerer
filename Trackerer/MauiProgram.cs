@@ -25,6 +25,12 @@ namespace Trackerer
 #endif
 
             // Database
+            // Table creation is kicked off immediately in TrackererDbContext's constructor and
+            // every repository call awaits that same task before touching the database (see
+            // Repository<T>.EnsureInitializedAsync). That fixes the original crash (pages
+            // querying the DB before tables existed) without blocking the UI thread — an
+            // earlier attempt that called .GetAwaiter().GetResult() here deadlocked the main
+            // thread instead and got the app killed as an ANR.
             var dbPath = Path.Combine(FileSystem.AppDataDirectory, "trackerer.db3");
             builder.Services.AddSingleton(sp => new TrackererDbContext(dbPath));
 

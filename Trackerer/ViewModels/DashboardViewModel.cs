@@ -69,7 +69,17 @@ public partial class DashboardViewModel : ObservableObject
 
             if (CurrentChallenge != null)
             {
-                CurrentDay = CurrentChallenge.CurrentDay;
+                var wasReset = await _challengeService.CheckAndApplyDailyResetAsync(CurrentChallenge.Id);
+                if (wasReset)
+                {
+                    CurrentChallenge = await _challengeService.GetActiveChallengeAsync();
+                    await Shell.Current.DisplayAlert(
+                        "Back to Day 1",
+                        "A required task was missed yesterday, so the challenge restarted at Day 1. You've got this!",
+                        "OK");
+                }
+
+                CurrentDay = CurrentChallenge!.CurrentDay;
                 CurrentXp = await _xpService.GetCurrentXpAsync(CurrentChallenge.Id);
                 CurrentLevel = await _xpService.GetCurrentLevelAsync(CurrentChallenge.Id);
                 LevelProgress = await _xpService.GetLevelProgressAsync(CurrentChallenge.Id);

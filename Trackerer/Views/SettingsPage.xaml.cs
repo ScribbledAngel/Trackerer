@@ -15,7 +15,14 @@ public partial class SettingsPage : ContentPage
         base.OnAppearing();
         if (BindingContext is SettingsViewModel vm)
         {
-            await vm.LoadSettingsCommand.ExecuteAsync(null);
+            try
+            {
+                await vm.LoadSettingsCommand.ExecuteAsync(null);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading settings: {ex}");
+            }
         }
     }
 }

@@ -11,16 +11,19 @@ public class DailyProgressRepository : Repository<DailyProgress>, IDailyProgress
     public async Task<DailyProgress?> GetProgressForDateAsync(int challengeId, DateTime date)
     {
         var normalizedDate = date.Date;
-        return await GetFirstOrDefaultAsync(dp => dp.ChallengeId == challengeId && dp.Date.Date == normalizedDate);
+        // dp.Date is always stored pre-normalized to midnight, so compare it directly — a
+        // `.Date` member access here isn't SQL-translatable by sqlite-net-pcl and crashes
+        // (NotSupportedException: "Member access failed to compile expression").
+        return await GetFirstOrDefaultAsync(dp => dp.ChallengeId == challengeId && dp.Date == normalizedDate);
     }
 
     public async Task<List<DailyProgress>> GetProgressForDateRangeAsync(int challengeId, DateTime startDate, DateTime endDate)
     {
         var normalizedStart = startDate.Date;
         var normalizedEnd = endDate.Date;
-        var progress = await GetAsync(dp => dp.ChallengeId == challengeId 
-            && dp.Date.Date >= normalizedStart 
-            && dp.Date.Date <= normalizedEnd);
+        var progress = await GetAsync(dp => dp.ChallengeId == challengeId
+            && dp.Date >= normalizedStart
+            && dp.Date <= normalizedEnd);
         return progress.OrderBy(dp => dp.Date).ToList();
     }
 

@@ -15,7 +15,14 @@ public partial class StatisticsPage : ContentPage
         base.OnAppearing();
         if (BindingContext is StatisticsViewModel vm)
         {
-            await vm.LoadStatisticsCommand.ExecuteAsync(null);
+            try
+            {
+                await vm.LoadStatisticsCommand.ExecuteAsync(null);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading statistics: {ex}");
+            }
         }
     }
 }

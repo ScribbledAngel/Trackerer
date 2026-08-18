@@ -19,6 +19,19 @@ public class Challenge
 
     public DateTime CreatedAt { get; set; }
 
+    /// <summary>
+    /// The last calendar date this challenge was checked for a missed-required-task reset.
+    /// Used so <see cref="Services.ChallengeService.CheckAndApplyDailyResetAsync"/> only
+    /// evaluates each past day once, even if the app is opened multiple times per day.
+    /// </summary>
+    public DateTime LastResetCheckDate { get; set; }
+
+    /// <summary>
+    /// How many times this challenge has been restarted back to Day 1 after a missed
+    /// required task (strict 75Hard rule).
+    /// </summary>
+    public int RestartCount { get; set; }
+
     [Ignore]
     public int CurrentDay
     {

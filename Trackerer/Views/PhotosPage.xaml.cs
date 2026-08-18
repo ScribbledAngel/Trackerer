@@ -15,7 +15,14 @@ public partial class PhotosPage : ContentPage
         base.OnAppearing();
         if (BindingContext is PhotosViewModel vm)
         {
-            await vm.LoadPhotosCommand.ExecuteAsync(null);
+            try
+            {
+                await vm.LoadPhotosCommand.ExecuteAsync(null);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading photos: {ex}");
+            }
         }
     }
 }

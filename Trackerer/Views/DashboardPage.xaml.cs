@@ -15,7 +15,14 @@ public partial class DashboardPage : ContentPage
         base.OnAppearing();
         if (BindingContext is DashboardViewModel vm)
         {
-            await vm.LoadDashboardCommand.ExecuteAsync(null);
+            try
+            {
+                await vm.LoadDashboardCommand.ExecuteAsync(null);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Error loading dashboard: {ex}");
+            }
         }
     }
 }

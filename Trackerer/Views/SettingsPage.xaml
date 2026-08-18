@@ -12,6 +12,7 @@
 
             <!-- Current Challenge -->
             <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Current Challenge" 
@@ -36,6 +37,7 @@
 
             <!-- Create New Challenge -->
             <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Create New Challenge" 
@@ -69,6 +71,7 @@
 
             <!-- Task Management -->
             <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                    Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <HorizontalStackLayout Spacing="10">
@@ -96,9 +99,10 @@
                                         </SwipeItems>
                                     </SwipeView.RightItems>
 
-                                    <Frame Margin="0,5" 
-                                           Padding="15" 
-                                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}">
+                                    <Frame Margin="0,5"
+                                           Padding="15"
+                                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}">
                                         <Grid ColumnDefinitions="Auto,*,Auto">
                                             <Label Grid.Column="0" 
                                                   Text="{Binding Icon}" 
