@@ -132,31 +132,31 @@
                             BindableLayout.ItemsSource="{Binding IconChoices}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate x:DataType="vm:IconChoiceViewModel">
-                            <Frame CornerRadius="8"
-                                   BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                            <Border StrokeShape="RoundRectangle 8"
+                                   Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
                                    Margin="4"
                                    Padding="0"
-                                   HasShadow="False"
+                                   StrokeThickness="1"
                                    HeightRequest="46"
                                    WidthRequest="46">
-                                <Frame.GestureRecognizers>
+                                <Border.GestureRecognizers>
                                     <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:TaskEditorViewModel}}, Path=SelectPresetIconCommand}"
                                                           CommandParameter="{Binding Value}"/>
-                                </Frame.GestureRecognizers>
-                                <Frame.Triggers>
-                                    <DataTrigger TargetType="Frame" Binding="{Binding IsSelected}" Value="True">
+                                </Border.GestureRecognizers>
+                                <Border.Triggers>
+                                    <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
                                         <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
-                                        <Setter Property="BorderColor" Value="{StaticResource Primary}"/>
+                                        <Setter Property="Stroke" Value="{StaticResource Primary}"/>
                                     </DataTrigger>
-                                </Frame.Triggers>
+                                </Border.Triggers>
                                 <Label Text="{Binding Glyph}"
                                        FontSize="22"
                                        HorizontalOptions="Center"
                                        VerticalOptions="Center"
                                        HorizontalTextAlignment="Center"
                                        VerticalTextAlignment="Center"/>
-                            </Frame>
+                            </Border>
                         </DataTemplate>
                     </BindableLayout.ItemTemplate>
                 </FlexLayout>
@@ -168,16 +168,16 @@
 
                 <!-- Draw your own icon -->
                 <VerticalStackLayout Spacing="8" IsVisible="{Binding IsDrawingIconMode}">
-                    <Frame CornerRadius="12"
-                           BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                    <Border StrokeShape="RoundRectangle 12"
+                           Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                            BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                           HasShadow="False"
+                           StrokeThickness="1"
                            HeightRequest="160"
                            WidthRequest="160"
                            HorizontalOptions="Start"
                            Padding="0">
                         <controls:IconDrawingPad x:Name="DrawingPad"/>
-                    </Frame>
+                    </Border>
                     <Button Text="Clear Drawing"
                             FontSize="13"
                             HorizontalOptions="Start"

@@ -151,8 +151,9 @@
             </HorizontalStackLayout>
 
             <!-- Charts Placeholder -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
                    Padding="20">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Completion Rate" 
@@ -164,10 +165,11 @@
                            HorizontalOptions="Center"
                            Margin="0,20"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
                    Padding="20">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="XP Earned" 
@@ -179,7 +181,7 @@
                            HorizontalOptions="Center"
                            Margin="0,20"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
         </VerticalStackLayout>
     </ScrollView>

@@ -10,9 +10,10 @@
         <VerticalStackLayout Padding="20" Spacing="20">
 
             <!-- Challenge Info -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}" 
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}" 
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                   CornerRadius="15" Padding="20">
+                   StrokeThickness="1"
+                   StrokeShape="RoundRectangle 15" Padding="20">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="{Binding CurrentChallenge.Name}" 
                            FontSize="24" 
@@ -23,12 +24,13 @@
                            HorizontalOptions="Center"
                            TextColor="{StaticResource Primary}"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
             <!-- XP and Level -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                   CornerRadius="15" Padding="20">
+                   StrokeThickness="1"
+                   StrokeShape="RoundRectangle 15" Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Level Progress" FontSize="18" FontAttributes="Bold"/>
 
@@ -50,12 +52,13 @@
                            FontSize="14" 
                            HorizontalOptions="End"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
             <!-- Streaks -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                   CornerRadius="15" Padding="20">
+                   StrokeThickness="1"
+                   StrokeShape="RoundRectangle 15" Padding="20">
                 <Grid ColumnDefinitions="*,*" ColumnSpacing="20">
                     <VerticalStackLayout Grid.Column="0" Spacing="5">
                         <Label Text="🔥 Current Streak" FontSize="14"/>
@@ -71,12 +74,13 @@
                                FontAttributes="Bold"/>
                     </VerticalStackLayout>
                 </Grid>
-            </Frame>
+            </Border>
 
             <!-- Today's Progress -->
-            <Frame BorderColor="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
-                   CornerRadius="15" Padding="20">
+                   StrokeThickness="1"
+                   StrokeShape="RoundRectangle 15" Padding="20">
                 <VerticalStackLayout Spacing="15">
                     <Label Text="Today's Progress" FontSize="18" FontAttributes="Bold"/>
 
@@ -91,7 +95,7 @@
                            FontSize="14" 
                            HorizontalOptions="End"/>
                 </VerticalStackLayout>
-            </Frame>
+            </Border>
 
             <!-- Quick Actions -->
             <Grid ColumnDefinitions="*,*,*" ColumnSpacing="10">
