@@ -26,6 +26,10 @@ public class TrackererDbContext
         await _database.CreateTableAsync<Photo>();
         await _database.CreateTableAsync<UserProgress>();
         await _database.CreateTableAsync<Achievement>();
+        await _database.CreateTableAsync<PRType>();
+        await _database.CreateTableAsync<ComparisonMetricType>();
+        await _database.CreateTableAsync<ComparisonMetricValue>();
+        await _database.CreateTableAsync<PREntry>();
     }
 
     /// <summary>

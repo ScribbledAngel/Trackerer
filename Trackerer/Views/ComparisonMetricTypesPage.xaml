@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:models="clr-namespace:Trackerer.Models"
+             x:Class="Trackerer.Views.ComparisonMetricTypesPage"
+             x:DataType="vm:ComparisonMetricTypesViewModel"
+             Title="Comparisons">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="⌂ Home" Command="{Binding GoHomeCommand}"/>
+    </ContentPage.ToolbarItems>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <Label Text="Comparison metrics let you tag PR entries (e.g. 'Night Shift' or 'Ovulation') so you can chart progress grouped by them. Tap one below to manage its options."
+                   FontSize="13" TextColor="Gray"/>
+
+            <!-- Add new -->
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="New Comparison Metric" FontSize="16" FontAttributes="Bold"/>
+                    <Entry Text="{Binding NewTypeName}" Placeholder="e.g. Menstrual Phase, Shift Type"/>
+                    <Button Text="Add" Command="{Binding AddTypeCommand}" BackgroundColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView ItemsSource="{Binding Types}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ComparisonMetricType">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Rename"
+                                              BackgroundColor="{StaticResource Secondary}"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComparisonMetricTypesViewModel}}, Path=RenameTypeCommand}"
+                                              CommandParameter="{Binding .}"/>
+                                    <SwipeItem Text="Delete"
+                                              BackgroundColor="Red"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComparisonMetricTypesViewModel}}, Path=DeleteTypeCommand}"
+                                              CommandParameter="{Binding .}"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Border Margin="0,5" Padding="15"
+                                    Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                    StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                                <Border.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComparisonMetricTypesViewModel}}, Path=OpenValuesCommand}"
+                                                         CommandParameter="{Binding .}"/>
+                                </Border.GestureRecognizers>
+                                <Label Text="{Binding Name}" FontSize="16"/>
+                            </Border>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <Label Text="No comparison metrics yet" TextColor="Gray" HorizontalOptions="Center" Margin="0,10"/>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

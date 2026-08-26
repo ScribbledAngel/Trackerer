@@ -42,6 +42,10 @@ namespace Trackerer
             builder.Services.AddSingleton<IPhotoRepository, PhotoRepository>();
             builder.Services.AddSingleton<IUserProgressRepository, UserProgressRepository>();
             builder.Services.AddSingleton<IAchievementRepository, AchievementRepository>();
+            builder.Services.AddSingleton<IPRTypeRepository, PRTypeRepository>();
+            builder.Services.AddSingleton<IComparisonMetricTypeRepository, ComparisonMetricTypeRepository>();
+            builder.Services.AddSingleton<IComparisonMetricValueRepository, ComparisonMetricValueRepository>();
+            builder.Services.AddSingleton<IPREntryRepository, PREntryRepository>();
 
             // Services
             builder.Services.AddSingleton<IPermissionService, PermissionService>();
@@ -51,6 +55,7 @@ namespace Trackerer
             builder.Services.AddSingleton<ITaskService, TaskService>();
             builder.Services.AddSingleton<IPhotoService, PhotoService>();
             builder.Services.AddSingleton<IStatisticsService, StatisticsService>();
+            builder.Services.AddSingleton<IPRService, PRService>();
 
             // ViewModels
             builder.Services.AddTransient<DashboardViewModel>();
@@ -60,6 +65,12 @@ namespace Trackerer
             builder.Services.AddTransient<SettingsViewModel>();
             builder.Services.AddTransient<TaskEditorViewModel>();
             builder.Services.AddTransient<PomodoroSessionViewModel>();
+            builder.Services.AddTransient<HomeViewModel>();
+            builder.Services.AddTransient<PRListViewModel>();
+            builder.Services.AddTransient<PRTypeEditorViewModel>();
+            builder.Services.AddTransient<PRDetailViewModel>();
+            builder.Services.AddTransient<ComparisonMetricTypesViewModel>();
+            builder.Services.AddTransient<ComparisonMetricValuesViewModel>();
 
             // Pages
             builder.Services.AddTransient<DashboardPage>();
@@ -69,6 +80,12 @@ namespace Trackerer
             builder.Services.AddTransient<SettingsPage>();
             builder.Services.AddTransient<TaskEditorPage>();
             builder.Services.AddTransient<PomodoroSessionPage>();
+            builder.Services.AddTransient<HomePage>();
+            builder.Services.AddTransient<PRListPage>();
+            builder.Services.AddTransient<PRTypeEditorPage>();
+            builder.Services.AddTransient<PRDetailPage>();
+            builder.Services.AddTransient<ComparisonMetricTypesPage>();
+            builder.Services.AddTransient<ComparisonMetricValuesPage>();
 
             return builder.Build();
         }

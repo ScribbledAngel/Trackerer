@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             x:Class="Trackerer.Views.PRListPage"
+             x:DataType="vm:PRListViewModel"
+             Title="My PRs">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="⌂ Home" Command="{Binding GoHomeCommand}"/>
+    </ContentPage.ToolbarItems>
+
+    <Grid RowDefinitions="*,Auto">
+
+        <CollectionView Grid.Row="0" ItemsSource="{Binding Types}" Margin="20,20,20,0">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:PRListItemViewModel">
+                    <SwipeView>
+                        <SwipeView.RightItems>
+                            <SwipeItems>
+                                <SwipeItem Text="Edit"
+                                          BackgroundColor="{StaticResource Secondary}"
+                                          Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PRListViewModel}}, Path=EditPRTypeCommand}"
+                                          CommandParameter="{Binding .}"/>
+                                <SwipeItem Text="Delete"
+                                          BackgroundColor="Red"
+                                          Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PRListViewModel}}, Path=DeletePRTypeCommand}"
+                                          CommandParameter="{Binding .}"/>
+                            </SwipeItems>
+                        </SwipeView.RightItems>
+
+                        <Border Margin="0,5"
+                                Padding="15"
+                                Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                StrokeThickness="1"
+                                StrokeShape="RoundRectangle 10">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:PRListViewModel}}, Path=OpenDetailCommand}"
+                                                     CommandParameter="{Binding .}"/>
+                            </Border.GestureRecognizers>
+
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Type.Name}" FontSize="16" FontAttributes="Bold"/>
+                                <Label Text="{Binding MetricSummary}" FontSize="12" TextColor="Gray"/>
+                                <Label Text="{Binding BestValueText}" FontSize="14" TextColor="{StaticResource Primary}"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </SwipeView>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+
+            <CollectionView.EmptyView>
+                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
+                    <Label Text="No PR types yet" FontSize="18" TextColor="Gray" HorizontalOptions="Center"/>
+                    <Label Text="Tap + Add PR Type to track your first exercise" FontSize="14" TextColor="Gray" HorizontalOptions="Center"/>
+                </VerticalStackLayout>
+            </CollectionView.EmptyView>
+        </CollectionView>
+
+        <Button Grid.Row="1"
+                Text="+ Add PR Type"
+                Command="{Binding AddPRTypeCommand}"
+                Margin="20"
+                BackgroundColor="{StaticResource Primary}"/>
+    </Grid>
+</ContentPage>

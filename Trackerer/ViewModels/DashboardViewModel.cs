@@ -115,18 +115,26 @@ public partial class DashboardViewModel : ObservableObject
     [RelayCommand]
     private async Task NavigateToTasksAsync()
     {
-        await Shell.Current.GoToAsync("///tasks");
+        // Absolute path now that Dashboard/Tasks/etc. live under the "challenges" TabBar
+        // (see AppShell.xaml) rather than directly at the Shell root.
+        await Shell.Current.GoToAsync("//challenges/tasks");
     }
 
     [RelayCommand]
     private async Task NavigateToPhotosAsync()
     {
-        await Shell.Current.GoToAsync("///photos");
+        await Shell.Current.GoToAsync("//challenges/photos");
     }
 
     [RelayCommand]
     private async Task NavigateToStatisticsAsync()
     {
-        await Shell.Current.GoToAsync("///statistics");
+        await Shell.Current.GoToAsync("//challenges/statistics");
+    }
+
+    [RelayCommand]
+    private async Task GoHomeAsync()
+    {
+        await Shell.Current.GoToAsync("//home");
     }
 }

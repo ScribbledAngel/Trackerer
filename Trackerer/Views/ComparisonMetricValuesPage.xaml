@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:models="clr-namespace:Trackerer.Models"
+             x:Class="Trackerer.Views.ComparisonMetricValuesPage"
+             x:DataType="vm:ComparisonMetricValuesViewModel"
+             Title="{Binding ParentType.Name}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <!-- Add new -->
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                    StrokeThickness="1" StrokeShape="RoundRectangle 12" Padding="20">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="New Option" FontSize="16" FontAttributes="Bold"/>
+                    <Entry Text="{Binding NewValueName}" Placeholder="e.g. Night Shift"/>
+                    <Button Text="Add" Command="{Binding AddValueCommand}" BackgroundColor="{StaticResource Primary}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <CollectionView ItemsSource="{Binding Values}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:ComparisonMetricValue">
+                        <SwipeView>
+                            <SwipeView.RightItems>
+                                <SwipeItems>
+                                    <SwipeItem Text="Rename"
+                                              BackgroundColor="{StaticResource Secondary}"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComparisonMetricValuesViewModel}}, Path=RenameValueCommand}"
+                                              CommandParameter="{Binding .}"/>
+                                    <SwipeItem Text="Delete"
+                                              BackgroundColor="Red"
+                                              Command="{Binding Source={RelativeSource AncestorType={x:Type vm:ComparisonMetricValuesViewModel}}, Path=DeleteValueCommand}"
+                                              CommandParameter="{Binding .}"/>
+                                </SwipeItems>
+                            </SwipeView.RightItems>
+
+                            <Border Margin="0,5" Padding="15"
+                                    Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                                    BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                                    StrokeThickness="1" StrokeShape="RoundRectangle 10">
+                                <Label Text="{Binding Name}" FontSize="16"/>
+                            </Border>
+                        </SwipeView>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+
+                <CollectionView.EmptyView>
+                    <Label Text="No options yet" TextColor="Gray" HorizontalOptions="Center" Margin="0,10"/>
+                </CollectionView.EmptyView>
+            </CollectionView>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

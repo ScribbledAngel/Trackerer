@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:models="clr-namespace:Trackerer.Models"
+             x:Class="Trackerer.Views.PRTypeEditorPage"
+             x:DataType="vm:PRTypeEditorViewModel"
+             Title="{Binding Title}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="20">
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Name" FontSize="16" FontAttributes="Bold"/>
+                <Entry Text="{Binding Name}" Placeholder="e.g. Bench Press, Plank, 5k Run"/>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="10">
+                <Label Text="Type" FontSize="16" FontAttributes="Bold"/>
+                <FlexLayout Wrap="Wrap" Direction="Row">
+                    <Button Text="Weight" Margin="0,0,8,8" FontSize="13" Padding="14,8"
+                            Command="{Binding SetMetricTypeCommand}" CommandParameter="{x:Static models:PRMetricType.Weight}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MetricType}" Value="{x:Static models:PRMetricType.Weight}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Time" Margin="0,0,8,8" FontSize="13" Padding="14,8"
+                            Command="{Binding SetMetricTypeCommand}" CommandParameter="{x:Static models:PRMetricType.Time}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MetricType}" Value="{x:Static models:PRMetricType.Time}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Distance" Margin="0,0,8,8" FontSize="13" Padding="14,8"
+                            Command="{Binding SetMetricTypeCommand}" CommandParameter="{x:Static models:PRMetricType.Distance}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MetricType}" Value="{x:Static models:PRMetricType.Distance}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                    <Button Text="Other" Margin="0,0,8,8" FontSize="13" Padding="14,8"
+                            Command="{Binding SetMetricTypeCommand}" CommandParameter="{x:Static models:PRMetricType.Other}">
+                        <Button.Triggers>
+                            <DataTrigger TargetType="Button" Binding="{Binding MetricType}" Value="{x:Static models:PRMetricType.Other}">
+                                <Setter Property="BackgroundColor" Value="{StaticResource Primary}"/>
+                            </DataTrigger>
+                        </Button.Triggers>
+                    </Button>
+                </FlexLayout>
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Unit" FontSize="16" FontAttributes="Bold"/>
+                <Entry Text="{Binding Unit}" Placeholder="e.g. kg, sec, km, reps"/>
+            </VerticalStackLayout>
+
+            <HorizontalStackLayout Spacing="10">
+                <CheckBox IsChecked="{Binding LowerIsBetter}"/>
+                <Label Text="Lower is better (e.g. a race time)" FontSize="14" VerticalOptions="Center"/>
+            </HorizontalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Notes (optional)" FontSize="16" FontAttributes="Bold"/>
+                <Entry Text="{Binding Notes}" Placeholder="Optional notes"/>
+            </VerticalStackLayout>
+
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,20,0,0">
+                <Button Grid.Column="0" Text="Cancel" Command="{Binding CancelCommand}" BackgroundColor="Gray"/>
+                <Button Grid.Column="1" Text="Save" Command="{Binding SaveCommand}" BackgroundColor="{StaticResource Primary}"/>
+            </Grid>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
