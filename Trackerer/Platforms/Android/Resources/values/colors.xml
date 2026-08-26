@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#512BD4</color>
-    <color name="colorPrimaryDark">#2B0B98</color>
-    <color name="colorAccent">#2B0B98</color>
+    <!-- Dusk Bonfire palette (see UI.docx) -->
+    <color name="colorPrimary">#264653</color>
+    <color name="colorPrimaryDark">#264653</color>
+    <color name="colorAccent">#2A9D8F</color>
 </resources>
