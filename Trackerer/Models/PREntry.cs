@@ -23,5 +23,8 @@ public class PREntry
     /// </summary>
     public int? ComparisonMetricValueId { get; set; }
 
+    /// <summary>Optional "how did it feel?" reaction — drives the difficulty-adjustment suggestion.</summary>
+    public PRDifficulty? Difficulty { get; set; }
+
     public DateTime CreatedAt { get; set; }
 }

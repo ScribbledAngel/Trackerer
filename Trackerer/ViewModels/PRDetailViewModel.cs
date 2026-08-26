@@ -32,10 +32,21 @@ public partial class PRDetailViewModel : ObservableObject, IQueryAttributable
     private ComparisonTagOption? _selectedTagOption;
 
     [ObservableProperty]
+    private PRDifficulty? _selectedDifficulty;
+
+    [ObservableProperty]
     private ComparisonMetricType? _selectedComparisonType;
 
     [ObservableProperty]
     private bool _isLoading;
+
+    [ObservableProperty]
+    private string? _difficultySuggestionText;
+
+    [ObservableProperty]
+    private string _difficultySuggestionIcon = string.Empty;
+
+    public bool HasDifficultySuggestion => !string.IsNullOrEmpty(DifficultySuggestionText);
 
     public ObservableCollection<ChartPoint> ChartPoints { get; } = new();
     public ObservableCollection<PREntryItemViewModel> Entries { get; } = new();
@@ -62,6 +73,8 @@ public partial class PRDetailViewModel : ObservableObject, IQueryAttributable
     {
         _prService = prService;
     }
+
+    partial void OnDifficultySuggestionTextChanged(string? value) => OnPropertyChanged(nameof(HasDifficultySuggestion));
 
     public void ApplyQueryAttributes(IDictionary<string, object> query)
     {
@@ -144,6 +157,8 @@ public partial class PRDetailViewModel : ObservableObject, IQueryAttributable
             SelectedComparisonType = AvailableComparisonTypes.FirstOrDefault();
             await RebuildComparisonBarsAsync();
 
+            UpdateDifficultySuggestion();
+
             OnPropertyChanged(nameof(Unit));
             OnPropertyChanged(nameof(BestValueText));
         }
@@ -173,6 +188,13 @@ public partial class PRDetailViewModel : ObservableObject, IQueryAttributable
     }
 
     [RelayCommand]
+    private void SetDifficulty(PRDifficulty difficulty)
+    {
+        // Tapping the already-selected option clears it — logging a reaction is optional.
+        SelectedDifficulty = SelectedDifficulty == difficulty ? null : difficulty;
+    }
+
+    [RelayCommand]
     private async Task LogEntryAsync()
     {
         if (CurrentPRType == null) return;
@@ -189,15 +211,83 @@ public partial class PRDetailViewModel : ObservableObject, IQueryAttributable
             Value = value,
             Date = NewDate,
             Notes = string.IsNullOrWhiteSpace(NewNotes) ? null : NewNotes,
-            ComparisonMetricValueId = SelectedTagOption?.ValueId
+            ComparisonMetricValueId = SelectedTagOption?.ValueId,
+            Difficulty = SelectedDifficulty
         };
         await _prService.LogEntryAsync(entry);
 
         NewValueText = string.Empty;
         NewNotes = null;
         NewDate = DateTime.Today;
+        SelectedDifficulty = null;
 
         await LoadAsync();
+    }
+
+    /// <summary>
+    /// Looks at the most recent "how did it feel?" reactions (most recent first) and suggests
+    /// whether the difficulty should change:
+    ///  - Easy (even once) → suggest increasing it, the record was too easy.
+    ///  - Good, 3+ times in a row → suggest increasing; a single Good is just "on track".
+    ///  - Hard → stay the same; 2+ Hard in a row → suggest decreasing.
+    /// Only entries that actually have a reaction logged are considered — untagged entries
+    /// don't break a streak, they're just skipped.
+    /// </summary>
+    private void UpdateDifficultySuggestion()
+    {
+        const int goodStreakToIncrease = 3;
+        const int hardStreakToDecrease = 2;
+
+        var reactions = _allEntries
+            .Where(e => e.Difficulty.HasValue)
+            .OrderByDescending(e => e.Date)
+            .ThenByDescending(e => e.CreatedAt)
+            .Select(e => e.Difficulty!.Value)
+            .ToList();
+
+        if (reactions.Count == 0)
+        {
+            DifficultySuggestionText = null;
+            DifficultySuggestionIcon = string.Empty;
+            return;
+        }
+
+        var latest = reactions[0];
+
+        if (latest == PRDifficulty.Easy)
+        {
+            DifficultySuggestionText = "That felt easy — consider increasing the difficulty.";
+            DifficultySuggestionIcon = "⬆️";
+            return;
+        }
+
+        var streak = 1;
+        for (var i = 1; i < reactions.Count && reactions[i] == latest; i++)
+        {
+            streak++;
+        }
+
+        if (latest == PRDifficulty.Good && streak >= goodStreakToIncrease)
+        {
+            DifficultySuggestionText = $"{streak} 'Good' reactions in a row — consider increasing the difficulty.";
+            DifficultySuggestionIcon = "⬆️";
+        }
+        else if (latest == PRDifficulty.Hard && streak >= hardStreakToDecrease)
+        {
+            DifficultySuggestionText = $"{streak} 'Hard' reactions in a row — consider decreasing the difficulty.";
+            DifficultySuggestionIcon = "⬇️";
+        }
+        else if (latest == PRDifficulty.Hard)
+        {
+            DifficultySuggestionText = "That felt hard — keep the difficulty the same for now.";
+            DifficultySuggestionIcon = "➡️";
+        }
+        else
+        {
+            // A single Good (streak < 3) — on track, nothing to flag yet.
+            DifficultySuggestionText = null;
+            DifficultySuggestionIcon = string.Empty;
+        }
     }
 
     [RelayCommand]
@@ -235,6 +325,8 @@ public class PREntryItemViewModel
     public string? TagText { get; }
     public bool HasTag => !string.IsNullOrEmpty(TagText);
     public bool HasNotes => !string.IsNullOrWhiteSpace(Entry.Notes);
+    public string? DifficultyText { get; }
+    public bool HasDifficulty => !string.IsNullOrEmpty(DifficultyText);
 
     public PREntryItemViewModel(PREntry entry, string unit, string? tagText)
     {
@@ -242,5 +334,12 @@ public class PREntryItemViewModel
         ValueText = $"{entry.Value:0.##} {unit}";
         DateText = entry.Date.ToString("MMM d, yyyy");
         TagText = tagText;
+        DifficultyText = entry.Difficulty switch
+        {
+            PRDifficulty.Easy => "😅 Easy",
+            PRDifficulty.Good => "👍 Good",
+            PRDifficulty.Hard => "💪 Hard",
+            _ => null
+        };
     }
 }
