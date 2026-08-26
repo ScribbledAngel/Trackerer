@@ -49,6 +49,21 @@ public interface ITaskService
     /// the new repeats-completed count.
     /// </summary>
     Task<int> CompletePomodoroRepeatAsync(int taskId, DateTime date);
+
+    /// <summary>
+    /// Adds one partial amount to today's running total for a Quantity task (e.g. logging
+    /// 0.5, then 1.5, then 1 toward a 3L target). Completes the task and awards XP (once) the
+    /// moment the total reaches <see cref="Models.ChallengeTask.QuantityTarget"/>. Returns the new total.
+    /// </summary>
+    Task<double> AddQuantityAsync(int taskId, DateTime date, double amount);
+
+    /// <summary>
+    /// Removes one previously logged amount (by its position in today's log) and recomputes
+    /// the total, un-completing the task (and reversing its XP) if the total drops back below
+    /// target. Returns the new total.
+    /// </summary>
+    Task<double> RemoveQuantityLogEntryAsync(int taskId, DateTime date, int amountIndex);
+
     Task<List<TaskCompletion>> GetTodayCompletionsAsync(int challengeId);
     Task<List<TaskCompletion>> GetCompletionsForDateAsync(int challengeId, DateTime date);
     Task<bool> IsTaskCompletedAsync(int taskId, DateTime date);

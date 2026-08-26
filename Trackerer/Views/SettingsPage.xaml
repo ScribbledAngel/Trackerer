@@ -160,6 +160,10 @@
                                                        FontSize="11"
                                                        TextColor="Gray"
                                                        IsVisible="{Binding IsPomodoro}"/>
+                                                <Label Text="{Binding QuantitySummaryText}"
+                                                       FontSize="11"
+                                                       TextColor="Gray"
+                                                       IsVisible="{Binding IsQuantity}"/>
                                             </VerticalStackLayout>
 
                                             <Button Grid.Column="2" 

@@ -43,6 +43,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     private int _pomodoroRepeats = 4;
 
     [ObservableProperty]
+    private string _quantityTargetText = "1";
+
+    [ObservableProperty]
+    private string _quantityUnit = string.Empty;
+
+    [ObservableProperty]
     private bool _isRequired;
 
     [ObservableProperty]
@@ -63,6 +69,7 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
 
     public bool IsStandardTaskType => TaskType == TaskType.Standard;
     public bool IsPomodoroTaskType => TaskType == TaskType.Pomodoro;
+    public bool IsQuantityTaskType => TaskType == TaskType.Quantity;
 
     partial void OnIconModeChanged(IconKind value)
     {
@@ -75,6 +82,7 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     {
         OnPropertyChanged(nameof(IsStandardTaskType));
         OnPropertyChanged(nameof(IsPomodoroTaskType));
+        OnPropertyChanged(nameof(IsQuantityTaskType));
     }
 
     public TaskEditorViewModel(ITaskService taskService)
@@ -122,6 +130,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 PomodoroWorkMinutes = task.PomodoroWorkMinutes;
                 PomodoroRestMinutes = task.PomodoroRestMinutes;
                 PomodoroRepeats = task.PomodoroRepeats;
+                QuantityTargetText = task.QuantityTarget.ToString("0.##");
+                QuantityUnit = task.QuantityUnit;
                 IsRequired = task.IsRequired;
                 AutoCompleteOnPhoto = task.AutoCompleteOnPhoto;
                 UpdateIconChoiceSelection();
@@ -191,6 +201,21 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
             }
         }
 
+        double quantityTarget = 1;
+        if (TaskType == TaskType.Quantity)
+        {
+            if (!double.TryParse(QuantityTargetText, out quantityTarget) || quantityTarget <= 0)
+            {
+                await Shell.Current.DisplayAlert("Error", "Please enter a target greater than 0", "OK");
+                return;
+            }
+            if (string.IsNullOrWhiteSpace(QuantityUnit))
+            {
+                await Shell.Current.DisplayAlert("Error", "Please enter a unit (e.g. L, glasses, pages)", "OK");
+                return;
+            }
+        }
+
         if (!_challengeId.HasValue)
         {
             await Shell.Current.DisplayAlert("Error", "No challenge selected", "OK");
@@ -212,6 +237,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 task.PomodoroWorkMinutes = PomodoroWorkMinutes;
                 task.PomodoroRestMinutes = PomodoroRestMinutes;
                 task.PomodoroRepeats = PomodoroRepeats;
+                task.QuantityTarget = quantityTarget;
+                task.QuantityUnit = QuantityUnit;
                 task.IsRequired = IsRequired;
                 task.AutoCompleteOnPhoto = AutoCompleteOnPhoto;
                 await _taskService.UpdateTaskAsync(task);
@@ -232,6 +259,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 PomodoroWorkMinutes = PomodoroWorkMinutes,
                 PomodoroRestMinutes = PomodoroRestMinutes,
                 PomodoroRepeats = PomodoroRepeats,
+                QuantityTarget = quantityTarget,
+                QuantityUnit = QuantityUnit,
                 IsRequired = IsRequired,
                 AutoCompleteOnPhoto = AutoCompleteOnPhoto,
                 SortOrder = 0,

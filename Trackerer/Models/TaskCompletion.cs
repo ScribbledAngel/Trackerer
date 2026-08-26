@@ -25,4 +25,16 @@ public class TaskCompletion
     /// Unused (stays 0) for Standard tasks.
     /// </summary>
     public int RepeatsCompleted { get; set; }
+
+    /// <summary>
+    /// For Quantity tasks: the running total logged today. <see cref="Completed"/> becomes
+    /// true once this reaches <see cref="ChallengeTask.QuantityTarget"/>. Unused for other task types.
+    /// </summary>
+    public double QuantityLogged { get; set; }
+
+    /// <summary>
+    /// For Quantity tasks: JSON-serialized <see cref="QuantityLog"/> of the individual amounts
+    /// logged today, so the Tasks page can show/undo each one. Unused for other task types.
+    /// </summary>
+    public string? QuantityLogJson { get; set; }
 }

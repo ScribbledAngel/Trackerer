@@ -38,6 +38,12 @@ public class ChallengeTask
     /// <summary>How many work/rest repeats make up one day's completion. Only used when <see cref="TaskType"/> is Pomodoro.</summary>
     public int PomodoroRepeats { get; set; } = 4;
 
+    /// <summary>Daily target amount to reach (e.g. 3 for "3L"). Only used when <see cref="TaskType"/> is Quantity.</summary>
+    public double QuantityTarget { get; set; } = 1;
+
+    /// <summary>Unit label for the quantity, e.g. "L", "glasses", "pages". Only used when <see cref="TaskType"/> is Quantity.</summary>
+    public string QuantityUnit { get; set; } = string.Empty;
+
     public bool IsRequired { get; set; }
 
     /// <summary>
@@ -59,4 +65,10 @@ public class ChallengeTask
     public string PomodoroSummaryText => PomodoroRestMinutes > 0
         ? $"{PomodoroWorkMinutes}m work / {PomodoroRestMinutes}m rest x{PomodoroRepeats}"
         : $"{PomodoroWorkMinutes}m work x{PomodoroRepeats}";
+
+    [Ignore]
+    public bool IsQuantity => TaskType == TaskType.Quantity;
+
+    [Ignore]
+    public string QuantitySummaryText => $"Target: {QuantityTarget:0.##} {QuantityUnit}";
 }

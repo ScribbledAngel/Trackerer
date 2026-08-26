@@ -56,7 +56,9 @@ public partial class TasksViewModel : ObservableObject
                     var completion = completions.FirstOrDefault(c => c.TaskId == task.Id);
                     var isCompleted = completion?.Completed ?? false;
                     var repeatsCompleted = completion?.RepeatsCompleted ?? 0;
-                    Tasks.Add(new TaskItemViewModel(task, isCompleted, repeatsCompleted, ToggleTaskCommand));
+                    var quantityLogged = completion?.QuantityLogged ?? 0;
+                    var quantityLogJson = completion?.QuantityLogJson;
+                    Tasks.Add(new TaskItemViewModel(task, isCompleted, repeatsCompleted, quantityLogged, quantityLogJson, ToggleTaskCommand));
                 }
             }
         }
@@ -71,12 +73,18 @@ public partial class TasksViewModel : ObservableObject
     {
         if (CurrentChallenge == null) return;
 
-        // Pomodoro tasks only complete via the live session — route the same card-tap gesture
-        // there instead of having a second, competing TapGestureRecognizer on the repeat-dots
-        // row (nested gesture recognizers on Android don't reliably pick the innermost one).
+        // Pomodoro/Quantity tasks route the same card-tap gesture to their own flow instead of
+        // having a second, competing TapGestureRecognizer elsewhere on the card (nested gesture
+        // recognizers on Android don't reliably pick the innermost one).
         if (taskItem.IsPomodoro)
         {
             await StartPomodoroAsync(taskItem);
+            return;
+        }
+
+        if (taskItem.IsQuantity)
+        {
+            await AddQuantityAsync(taskItem);
             return;
         }
 
@@ -99,6 +107,41 @@ public partial class TasksViewModel : ObservableObject
 
         // The modal is gone by the time PushModalAsync's await resumes (the page pops itself),
         // so this is the right place to pick up whatever changed while it was on screen.
+        await LoadTasksAsync();
+    }
+
+    private async Task AddQuantityAsync(TaskItemViewModel taskItem)
+    {
+        if (CurrentChallenge == null || !taskItem.IsQuantity) return;
+
+        var remaining = Math.Max(0, taskItem.Task.QuantityTarget - taskItem.QuantityLogged);
+        var promptMessage = remaining > 0
+            ? $"How much {taskItem.Task.QuantityUnit} to add? ({remaining:0.##} {taskItem.Task.QuantityUnit} remaining)"
+            : $"Already at target — add more {taskItem.Task.QuantityUnit} anyway?";
+
+        var input = await Shell.Current.DisplayPromptAsync(
+            taskItem.Task.Name,
+            promptMessage,
+            "Add", "Cancel",
+            placeholder: "e.g. 0.5",
+            keyboard: Keyboard.Numeric);
+
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        if (!double.TryParse(input, out var amount) || amount <= 0)
+        {
+            await Shell.Current.DisplayAlert("Error", "Please enter a number greater than 0", "OK");
+            return;
+        }
+
+        await _taskService.AddQuantityAsync(taskItem.Task.Id, SelectedDate, amount);
+        await LoadTasksAsync();
+    }
+
+    [RelayCommand]
+    private async Task RemoveQuantityEntryAsync(QuantityChipViewModel chip)
+    {
+        await _taskService.RemoveQuantityLogEntryAsync(chip.TaskId, SelectedDate, chip.Index);
         await LoadTasksAsync();
     }
 
@@ -133,25 +176,44 @@ public partial class TaskItemViewModel : ObservableObject
     [ObservableProperty]
     private int _repeatsCompleted;
 
+    [ObservableProperty]
+    private double _quantityLogged;
+
     private readonly IRelayCommand<TaskItemViewModel> _toggleCommand;
 
-    public TaskItemViewModel(ChallengeTask task, bool isCompleted, int repeatsCompleted, IRelayCommand<TaskItemViewModel> toggleCommand)
+    public TaskItemViewModel(
+        ChallengeTask task,
+        bool isCompleted,
+        int repeatsCompleted,
+        double quantityLogged,
+        string? quantityLogJson,
+        IRelayCommand<TaskItemViewModel> toggleCommand)
     {
         Task = task;
         IsCompleted = isCompleted;
         RepeatsCompleted = repeatsCompleted;
+        QuantityLogged = quantityLogged;
         _toggleCommand = toggleCommand;
 
         if (IsPomodoro)
         {
             RebuildRepeatDots();
         }
+
+        if (IsQuantity)
+        {
+            RebuildQuantityChips(quantityLogJson);
+        }
     }
 
     public bool IsPomodoro => Task.TaskType == TaskType.Pomodoro;
-    public bool IsStandard => !IsPomodoro;
+    public bool IsQuantity => Task.TaskType == TaskType.Quantity;
+    public bool IsStandard => !IsPomodoro && !IsQuantity;
 
     public ObservableCollection<PomodoroRepeatDotViewModel> RepeatDots { get; } = new();
+    public ObservableCollection<QuantityChipViewModel> QuantityChips { get; } = new();
+
+    public string QuantityProgressText => $"{QuantityLogged:0.##} / {Task.QuantityTarget:0.##} {Task.QuantityUnit}";
 
     partial void OnRepeatsCompletedChanged(int value) => RebuildRepeatDots();
 
@@ -161,6 +223,16 @@ public partial class TaskItemViewModel : ObservableObject
         for (var i = 1; i <= Task.PomodoroRepeats; i++)
         {
             RepeatDots.Add(new PomodoroRepeatDotViewModel(i <= RepeatsCompleted));
+        }
+    }
+
+    private void RebuildQuantityChips(string? quantityLogJson)
+    {
+        QuantityChips.Clear();
+        var log = QuantityLog.FromJson(quantityLogJson);
+        for (var i = 0; i < log.Amounts.Count; i++)
+        {
+            QuantityChips.Add(new QuantityChipViewModel(Task.Id, i, log.Amounts[i], Task.QuantityUnit));
         }
     }
 
@@ -176,5 +248,22 @@ public class PomodoroRepeatDotViewModel
     public PomodoroRepeatDotViewModel(bool isDone)
     {
         IsDone = isDone;
+    }
+}
+
+/// <summary>One previously logged amount for a Quantity task, shown as a removable chip.</summary>
+public class QuantityChipViewModel
+{
+    public int TaskId { get; }
+    public int Index { get; }
+    public double Amount { get; }
+    public string DisplayText { get; }
+
+    public QuantityChipViewModel(int taskId, int index, double amount, string unit)
+    {
+        TaskId = taskId;
+        Index = index;
+        Amount = amount;
+        DisplayText = $"{amount:0.##} {unit}";
     }
 }

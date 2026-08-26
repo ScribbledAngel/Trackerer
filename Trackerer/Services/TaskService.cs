@@ -220,6 +220,90 @@ public class TaskService : ITaskService
         return completion.RepeatsCompleted;
     }
 
+    public async Task<double> AddQuantityAsync(int taskId, DateTime date, double amount)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return 0;
+
+        var normalizedDate = date.Date;
+        var completion = await _taskCompletionRepository.GetCompletionAsync(taskId, normalizedDate);
+
+        var log = completion != null ? QuantityLog.FromJson(completion.QuantityLogJson) : new QuantityLog();
+        log.Amounts.Add(amount);
+        var newTotal = log.Total;
+
+        if (completion == null)
+        {
+            completion = new TaskCompletion
+            {
+                TaskId = taskId,
+                Date = normalizedDate,
+                Completed = false,
+                QuantityLogged = newTotal,
+                QuantityLogJson = log.ToJson(),
+                XpEarned = 0
+            };
+            await _taskCompletionRepository.InsertAsync(completion);
+        }
+        else
+        {
+            completion.QuantityLogged = newTotal;
+            completion.QuantityLogJson = log.ToJson();
+            await _taskCompletionRepository.UpdateAsync(completion);
+        }
+
+        var justCompleted = !completion.Completed && newTotal >= task.QuantityTarget;
+        if (justCompleted)
+        {
+            completion.Completed = true;
+            completion.CompletedAt = DateTime.Now;
+            completion.XpEarned = task.XpReward;
+            await _taskCompletionRepository.UpdateAsync(completion);
+
+            await _xpService.AwardXpAsync(task.ChallengeId, task.XpReward);
+            await UpdateDailyProgressAsync(task.ChallengeId, normalizedDate);
+        }
+
+        return newTotal;
+    }
+
+    public async Task<double> RemoveQuantityLogEntryAsync(int taskId, DateTime date, int amountIndex)
+    {
+        var task = await _taskRepository.GetByIdAsync(taskId);
+        if (task == null) return 0;
+
+        var normalizedDate = date.Date;
+        var completion = await _taskCompletionRepository.GetCompletionAsync(taskId, normalizedDate);
+        if (completion == null) return 0;
+
+        var log = QuantityLog.FromJson(completion.QuantityLogJson);
+        if (amountIndex < 0 || amountIndex >= log.Amounts.Count) return log.Total;
+
+        log.Amounts.RemoveAt(amountIndex);
+        var newTotal = log.Total;
+
+        completion.QuantityLogged = newTotal;
+        completion.QuantityLogJson = log.ToJson();
+
+        var droppedBelowTarget = completion.Completed && newTotal < task.QuantityTarget;
+        if (droppedBelowTarget)
+        {
+            completion.Completed = false;
+            completion.CompletedAt = null;
+            completion.XpEarned = 0;
+        }
+
+        await _taskCompletionRepository.UpdateAsync(completion);
+
+        if (droppedBelowTarget)
+        {
+            await _xpService.RemoveXpAsync(task.ChallengeId, task.XpReward);
+        }
+
+        await UpdateDailyProgressAsync(task.ChallengeId, normalizedDate);
+        return newTotal;
+    }
+
     public async Task SyncPhotoTaskCompletionsAsync(int challengeId, DateTime date)
     {
         var normalizedDate = date.Date;
