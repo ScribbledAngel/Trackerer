@@ -18,6 +18,16 @@ namespace Trackerer
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
                     fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+
+                    // Dusk Bonfire UI: Inter for everyday UI, Space Grotesk for
+                    // PR numbers / achievement headings (see UI.docx).
+                    fonts.AddFont("Inter-Regular.ttf", "InterRegular");
+                    fonts.AddFont("Inter-Medium.ttf", "InterMedium");
+                    fonts.AddFont("Inter-SemiBold.ttf", "InterSemiBold");
+                    fonts.AddFont("Inter-Bold.ttf", "InterBold");
+                    fonts.AddFont("SpaceGrotesk-Regular.ttf", "SpaceGroteskRegular");
+                    fonts.AddFont("SpaceGrotesk-Medium.ttf", "SpaceGroteskMedium");
+                    fonts.AddFont("SpaceGrotesk-Bold.ttf", "SpaceGroteskBold");
                 });
 
 #if DEBUG
