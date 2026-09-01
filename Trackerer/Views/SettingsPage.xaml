@@ -178,12 +178,32 @@
                         </CollectionView.ItemTemplate>
 
                         <CollectionView.EmptyView>
-                            <Label Text="No tasks configured" 
+                            <Label Text="No tasks configured"
                                    TextColor="Gray"
                                    HorizontalOptions="Center"
                                    Margin="0,20"/>
                         </CollectionView.EmptyView>
                     </CollectionView>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Backup -->
+            <Border Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                   BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                   StrokeThickness="1"
+                   Padding="20">
+                <VerticalStackLayout Spacing="15">
+                    <Label Text="Backup"
+                           FontSize="20"
+                           FontAttributes="Bold"/>
+                    <Label Text="Everything lives only on this phone — uninstalling the app deletes it all. Export a zip of your database and every progress photo, then save it somewhere safe (Drive, email, a file manager)."
+                           FontSize="13"
+                           TextColor="Gray"/>
+                    <Button Text="📦 Export Backup (.zip)"
+                            Command="{Binding ExportBackupCommand}"
+                            BackgroundColor="{StaticResource Primary}"/>
+                    <ActivityIndicator IsRunning="{Binding IsExportingBackup}"
+                                       IsVisible="{Binding IsExportingBackup}"/>
                 </VerticalStackLayout>
             </Border>
 

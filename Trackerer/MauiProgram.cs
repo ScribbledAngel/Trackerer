@@ -66,6 +66,7 @@ namespace Trackerer
             builder.Services.AddSingleton<IPhotoService, PhotoService>();
             builder.Services.AddSingleton<IStatisticsService, StatisticsService>();
             builder.Services.AddSingleton<IPRService, PRService>();
+            builder.Services.AddSingleton<IBackupService, BackupService>();
 
             // ViewModels
             builder.Services.AddTransient<DashboardViewModel>();

@@ -101,10 +101,17 @@
                                           VerticalOptions="Center"
                                           Margin="10,0"/>
 
-                                    <!-- Checkbox (Standard tasks only) -->
+                                    <!-- Checkbox (Standard tasks only) — InputTransparent so a
+                                         tap always falls through to the card's own gesture
+                                         recognizer (which persists via ToggleTaskCommand).
+                                         Without this, tapping the checkbox directly just flips
+                                         its native widget state and the two-way binding updates
+                                         IsCompleted locally WITHOUT ever saving — the tick
+                                         reverts the next time the page loads from the database. -->
                                     <CheckBox Grid.Column="3"
                                              IsChecked="{Binding IsCompleted}"
                                              VerticalOptions="Center"
+                                             InputTransparent="True"
                                              IsVisible="{Binding IsStandard}"/>
                                 </Grid>
 

@@ -10,6 +10,7 @@ public partial class SettingsViewModel : ObservableObject
 {
     private readonly IChallengeService _challengeService;
     private readonly ITaskService _taskService;
+    private readonly IBackupService _backupService;
 
     [ObservableProperty]
     private Challenge? _currentChallenge;
@@ -32,10 +33,14 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private bool _isLoading;
 
-    public SettingsViewModel(IChallengeService challengeService, ITaskService taskService)
+    [ObservableProperty]
+    private bool _isExportingBackup;
+
+    public SettingsViewModel(IChallengeService challengeService, ITaskService taskService, IBackupService backupService)
     {
         _challengeService = challengeService;
         _taskService = taskService;
+        _backupService = backupService;
     }
 
     [RelayCommand]
@@ -155,6 +160,36 @@ public partial class SettingsViewModel : ObservableObject
         await _challengeService.UpdateChallengeAsync(CurrentChallenge);
         await Shell.Current.DisplayAlert("Success", "Challenge updated", "OK");
         await LoadSettingsAsync();
+    }
+
+    [RelayCommand]
+    private async Task ExportBackupAsync()
+    {
+        if (IsExportingBackup) return;
+
+        IsExportingBackup = true;
+        try
+        {
+            var zipPath = await _backupService.CreateBackupZipAsync();
+
+            // Hand off to the OS share sheet — the only permission-free way to get a file out
+            // of this app's private storage on Android (save to Drive, a file manager, email,
+            // etc.). We never write anywhere outside our own sandbox ourselves.
+            await Share.Default.RequestAsync(new ShareFileRequest
+            {
+                Title = "Save Trackerer Backup",
+                File = new ShareFile(zipPath)
+            });
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error exporting backup: {ex}");
+            await Shell.Current.DisplayAlert("Error", "Couldn't create the backup. Please try again.", "OK");
+        }
+        finally
+        {
+            IsExportingBackup = false;
+        }
     }
 
     [RelayCommand]
