@@ -13,11 +13,9 @@ public interface IChallengeService
     Task InitializeUserProgressAsync(int challengeId);
 
     /// <summary>
-    /// Checks every elapsed day since the last check for a missed required task and, for each
-    /// one found, extends the challenge by a day (shifts StartDate/EndDate forward) so the
-    /// missed day gets another chance instead of restarting the whole challenge at Day 1.
-    /// Safe to call repeatedly — each past day is only ever evaluated once. Returns true if
-    /// at least one extension just happened.
+    /// Checks every elapsed day since the last check for a missed required task and, if one
+    /// is found, restarts the challenge at Day 1 (strict 75Hard rule). Safe to call repeatedly —
+    /// each past day is only ever evaluated once. Returns true if a restart just happened.
     /// </summary>
     Task<bool> CheckAndApplyDailyResetAsync(int challengeId);
 }

@@ -27,9 +27,8 @@ public class Challenge
     public DateTime LastResetCheckDate { get; set; }
 
     /// <summary>
-    /// How many times a missed required task has extended this challenge by a day
-    /// (StartDate/EndDate pushed forward by one), giving that day another chance instead
-    /// of restarting the whole challenge back at Day 1.
+    /// How many times this challenge has been restarted back to Day 1 after a missed
+    /// required task (strict 75Hard rule).
     /// </summary>
     public int RestartCount { get; set; }
 

@@ -147,8 +147,6 @@ public class ChallengeService : IChallengeService
             .Where(t => t.IsRequired)
             .ToList();
 
-        var extended = false;
-
         for (var day = checkFrom; day < today; day = day.AddDays(1))
         {
             if (requiredTasks.Count == 0) continue; // nothing configured yet, can't have missed anything
@@ -158,20 +156,31 @@ public class ChallengeService : IChallengeService
 
             if (!allRequiredDone)
             {
-                // Missed a required task -> extend the challenge by a day instead of
-                // restarting at Day 1. Shifting both dates forward by one day means
-                // "today" repeats the same challenge day number the missed day had,
-                // giving it another chance to be completed, rather than wiping progress.
-                challenge.StartDate = challenge.StartDate.AddDays(1);
-                challenge.EndDate = challenge.EndDate.AddDays(1);
-                challenge.RestartCount++; // now tracks number of day-extensions granted
-                extended = true;
+                // Missed a required task -> restart at Day 1, per strict 75Hard rules. Once
+                // this fires the challenge starts over as of today, so every day between here
+                // and `today` is moot — no need to keep walking the rest of the range.
+                challenge.StartDate = today;
+                challenge.EndDate = today.AddDays(challenge.Duration - 1);
+                challenge.RestartCount++;
+                challenge.LastResetCheckDate = yesterday;
+                await _challengeRepository.UpdateAsync(challenge);
+
+                var progress = await _userProgressRepository.GetProgressForChallengeAsync(challengeId);
+                if (progress != null)
+                {
+                    progress.CurrentStreak = 0;
+                    progress.LastCompletionDate = DateTime.MinValue;
+                    progress.UpdatedAt = DateTime.Now;
+                    await _userProgressRepository.UpdateAsync(progress);
+                }
+
+                return true;
             }
         }
 
         challenge.LastResetCheckDate = yesterday;
         await _challengeRepository.UpdateAsync(challenge);
-        return extended;
+        return false;
     }
 
     public async Task InitializeUserProgressAsync(int challengeId)
