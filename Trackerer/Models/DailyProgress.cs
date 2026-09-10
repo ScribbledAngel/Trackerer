@@ -17,6 +17,14 @@ public class DailyProgress
 
     public int TasksTotal { get; set; }
 
+    /// <summary>How many of that day's active REQUIRED tasks were completed. Drives the
+    /// streak (see <see cref="IsRequiredComplete"/>) — optional tasks don't count either way,
+    /// matching the "must complete for streak" flag on <see cref="ChallengeTask.IsRequired"/>.</summary>
+    public int RequiredTasksCompleted { get; set; }
+
+    /// <summary>How many active tasks were required that day. See <see cref="RequiredTasksCompleted"/>.</summary>
+    public int RequiredTasksTotal { get; set; }
+
     public int XpEarned { get; set; }
 
     public int PhotoCount { get; set; }
@@ -35,4 +43,10 @@ public class DailyProgress
 
     [Ignore]
     public bool IsComplete => TasksTotal > 0 && TasksCompleted == TasksTotal;
+
+    /// <summary>Whether every REQUIRED task was completed that day — this, not
+    /// <see cref="IsComplete"/>, is what counts toward the streak, so an optional task left
+    /// undone doesn't break it.</summary>
+    [Ignore]
+    public bool IsRequiredComplete => RequiredTasksTotal > 0 && RequiredTasksCompleted >= RequiredTasksTotal;
 }

@@ -117,14 +117,24 @@ public class ChallengeService : IChallengeService
         if (challenge == null || !challenge.IsActive) return false;
 
         var today = DateTime.Today;
-        if (challenge.LastResetCheckDate.Date >= today)
+        var yesterday = today.AddDays(-1);
+
+        // LastResetCheckDate tracks the last day that has actually been walked by the loop
+        // below (i.e. yesterday-or-earlier, since a day in progress can't be judged yet).
+        // It must NOT be set to `today` — a day can only be evaluated once it's over, so the
+        // loop here only ever inspects days strictly before `today`. Marking `today` itself as
+        // "checked" before it has elapsed means the very next time the app opens (tomorrow),
+        // checkFrom would start at today+1 and permanently skip evaluating today — every day
+        // would silently escape being checked forever. (This was a real, ~always-on bug: it
+        // meant a missed required task never actually extended/reset the challenge.)
+        if (challenge.LastResetCheckDate.Date >= yesterday)
         {
-            // Already evaluated today, nothing to do.
+            // Already evaluated everything through yesterday, nothing new to check.
             return false;
         }
 
         // Walk every full day between the last check (or the challenge start) and yesterday,
-        // looking for the first day that missed a required task.
+        // looking for days that missed a required task.
         var checkFrom = challenge.LastResetCheckDate == default
             ? challenge.StartDate.Date
             : challenge.LastResetCheckDate.Date.AddDays(1);
@@ -137,6 +147,8 @@ public class ChallengeService : IChallengeService
             .Where(t => t.IsRequired)
             .ToList();
 
+        var extended = false;
+
         for (var day = checkFrom; day < today; day = day.AddDays(1))
         {
             if (requiredTasks.Count == 0) continue; // nothing configured yet, can't have missed anything
@@ -146,29 +158,20 @@ public class ChallengeService : IChallengeService
 
             if (!allRequiredDone)
             {
-                // Missed a required task -> restart at Day 1, per strict 75Hard rules.
-                challenge.StartDate = today;
-                challenge.EndDate = today.AddDays(challenge.Duration - 1);
-                challenge.RestartCount++;
-                challenge.LastResetCheckDate = today;
-                await _challengeRepository.UpdateAsync(challenge);
-
-                var progress = await _userProgressRepository.GetProgressForChallengeAsync(challengeId);
-                if (progress != null)
-                {
-                    progress.CurrentStreak = 0;
-                    progress.LastCompletionDate = DateTime.MinValue;
-                    progress.UpdatedAt = DateTime.Now;
-                    await _userProgressRepository.UpdateAsync(progress);
-                }
-
-                return true;
+                // Missed a required task -> extend the challenge by a day instead of
+                // restarting at Day 1. Shifting both dates forward by one day means
+                // "today" repeats the same challenge day number the missed day had,
+                // giving it another chance to be completed, rather than wiping progress.
+                challenge.StartDate = challenge.StartDate.AddDays(1);
+                challenge.EndDate = challenge.EndDate.AddDays(1);
+                challenge.RestartCount++; // now tracks number of day-extensions granted
+                extended = true;
             }
         }
 
-        challenge.LastResetCheckDate = today;
+        challenge.LastResetCheckDate = yesterday;
         await _challengeRepository.UpdateAsync(challenge);
-        return false;
+        return extended;
     }
 
     public async Task InitializeUserProgressAsync(int challengeId)

@@ -69,13 +69,13 @@ public partial class DashboardViewModel : ObservableObject
 
             if (CurrentChallenge != null)
             {
-                var wasReset = await _challengeService.CheckAndApplyDailyResetAsync(CurrentChallenge.Id);
-                if (wasReset)
+                var wasExtended = await _challengeService.CheckAndApplyDailyResetAsync(CurrentChallenge.Id);
+                if (wasExtended)
                 {
                     CurrentChallenge = await _challengeService.GetActiveChallengeAsync();
                     await Shell.Current.DisplayAlert(
-                        "Back to Day 1",
-                        "A required task was missed yesterday, so the challenge restarted at Day 1. You've got this!",
+                        "Day Extended",
+                        "A required task was missed, so that day has been extended — finish it today to keep your progress. You've got this!",
                         "OK");
                 }
 

@@ -46,6 +46,16 @@ public class ChallengeTask
 
     public bool IsRequired { get; set; }
 
+    /// <summary>Whether a daily local notification reminder is scheduled for this task.</summary>
+    public bool ReminderEnabled { get; set; }
+
+    /// <summary>Time of day the reminder fires, in minutes since midnight (e.g. 480 = 8:00 AM).
+    /// Stored as an int rather than TimeSpan/TimeOnly for sqlite-net-pcl compatibility.</summary>
+    public int ReminderMinuteOfDay { get; set; } = 480;
+
+    [Ignore]
+    public TimeSpan ReminderTime => TimeSpan.FromMinutes(ReminderMinuteOfDay);
+
     /// <summary>
     /// When true, this task is automatically marked complete for a day the moment a photo
     /// is captured or selected for that day — no manual checkbox tap needed.

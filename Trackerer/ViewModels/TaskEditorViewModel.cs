@@ -55,6 +55,12 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
     private bool _autoCompleteOnPhoto;
 
     [ObservableProperty]
+    private bool _reminderEnabled;
+
+    [ObservableProperty]
+    private TimeSpan _reminderTime = TimeSpan.FromHours(8);
+
+    [ObservableProperty]
     private bool _isEditMode;
 
     [ObservableProperty]
@@ -134,6 +140,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 QuantityUnit = task.QuantityUnit;
                 IsRequired = task.IsRequired;
                 AutoCompleteOnPhoto = task.AutoCompleteOnPhoto;
+                ReminderEnabled = task.ReminderEnabled;
+                ReminderTime = task.ReminderTime;
                 UpdateIconChoiceSelection();
             }
         }
@@ -241,6 +249,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 task.QuantityUnit = QuantityUnit;
                 task.IsRequired = IsRequired;
                 task.AutoCompleteOnPhoto = AutoCompleteOnPhoto;
+                task.ReminderEnabled = ReminderEnabled;
+                task.ReminderMinuteOfDay = (int)ReminderTime.TotalMinutes;
                 await _taskService.UpdateTaskAsync(task);
             }
         }
@@ -263,6 +273,8 @@ public partial class TaskEditorViewModel : ObservableObject, IQueryAttributable
                 QuantityUnit = QuantityUnit,
                 IsRequired = IsRequired,
                 AutoCompleteOnPhoto = AutoCompleteOnPhoto,
+                ReminderEnabled = ReminderEnabled,
+                ReminderMinuteOfDay = (int)ReminderTime.TotalMinutes,
                 SortOrder = 0,
                 IsActive = true,
                 CreatedAt = DateTime.Now

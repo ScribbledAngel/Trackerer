@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Plugin.LocalNotification;
 using Trackerer.Data;
 using Trackerer.Data.Repositories;
 using Trackerer.Services;
@@ -14,6 +15,7 @@ namespace Trackerer
             var builder = MauiApp.CreateBuilder();
             builder
                 .UseMauiApp<App>()
+                .UseLocalNotification()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
@@ -59,6 +61,7 @@ namespace Trackerer
 
             // Services
             builder.Services.AddSingleton<IPermissionService, PermissionService>();
+            builder.Services.AddSingleton<ITaskReminderService, TaskReminderService>();
             builder.Services.AddSingleton<IAchievementService, AchievementService>();
             builder.Services.AddSingleton<IXpService, XpService>();
             builder.Services.AddSingleton<IChallengeService, ChallengeService>();

@@ -242,6 +242,19 @@
                        VerticalOptions="Center"/>
             </HorizontalStackLayout>
 
+            <!-- Reminder Notification -->
+            <VerticalStackLayout Spacing="10">
+                <HorizontalStackLayout Spacing="10">
+                    <CheckBox IsChecked="{Binding ReminderEnabled}"/>
+                    <Label Text="🔔 Remind me every day"
+                           FontSize="14"
+                           VerticalOptions="Center"/>
+                </HorizontalStackLayout>
+                <TimePicker Time="{Binding ReminderTime}"
+                            IsVisible="{Binding ReminderEnabled}"
+                            HorizontalOptions="Start"/>
+            </VerticalStackLayout>
+
             <!-- Buttons -->
             <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,20,0,0">
                 <Button Grid.Column="0"

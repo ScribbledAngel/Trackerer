@@ -10,19 +10,22 @@ public class TaskService : ITaskService
     private readonly IDailyProgressRepository _dailyProgressRepository;
     private readonly IPhotoRepository _photoRepository;
     private readonly IXpService _xpService;
+    private readonly ITaskReminderService _notificationService;
 
     public TaskService(
         ITaskRepository taskRepository,
         ITaskCompletionRepository taskCompletionRepository,
         IDailyProgressRepository dailyProgressRepository,
         IPhotoRepository photoRepository,
-        IXpService xpService)
+        IXpService xpService,
+        ITaskReminderService notificationService)
     {
         _taskRepository = taskRepository;
         _taskCompletionRepository = taskCompletionRepository;
         _dailyProgressRepository = dailyProgressRepository;
         _photoRepository = photoRepository;
         _xpService = xpService;
+        _notificationService = notificationService;
     }
 
     public async Task<List<ChallengeTask>> GetTasksForChallengeAsync(int challengeId)
@@ -43,16 +46,21 @@ public class TaskService : ITaskService
     public async Task<int> CreateTaskAsync(ChallengeTask task)
     {
         task.CreatedAt = DateTime.Now;
-        return await _taskRepository.InsertAsync(task);
+        var id = await _taskRepository.InsertAsync(task);
+        await _notificationService.ScheduleTaskReminderAsync(task);
+        return id;
     }
 
     public async Task<int> UpdateTaskAsync(ChallengeTask task)
     {
-        return await _taskRepository.UpdateAsync(task);
+        var result = await _taskRepository.UpdateAsync(task);
+        await _notificationService.ScheduleTaskReminderAsync(task);
+        return result;
     }
 
     public async Task<int> DeleteTaskAsync(int taskId)
     {
+        await _notificationService.CancelTaskReminderAsync(taskId);
         return await _taskRepository.DeleteByIdAsync(taskId);
     }
 
@@ -63,6 +71,7 @@ public class TaskService : ITaskService
 
         task.IsActive = false;
         await _taskRepository.UpdateAsync(task);
+        await _notificationService.CancelTaskReminderAsync(taskId);
         return true;
     }
 
@@ -80,6 +89,7 @@ public class TaskService : ITaskService
         }
 
         await _taskRepository.DeleteByIdAsync(taskId);
+        await _notificationService.CancelTaskReminderAsync(taskId);
         return true;
     }
 
@@ -345,6 +355,9 @@ public class TaskService : ITaskService
         var completedCount = completions.Count(c => c.Completed);
         var totalXp = completions.Where(c => c.Completed).Sum(c => c.XpEarned);
 
+        var requiredTaskIds = tasks.Where(t => t.IsRequired).Select(t => t.Id).ToHashSet();
+        var requiredCompletedCount = completions.Count(c => c.Completed && requiredTaskIds.Contains(c.TaskId));
+
         var progress = await _dailyProgressRepository.GetProgressForDateAsync(challengeId, date);
         if (progress == null)
         {
@@ -354,6 +367,8 @@ public class TaskService : ITaskService
                 Date = date.Date,
                 TasksCompleted = completedCount,
                 TasksTotal = tasks.Count,
+                RequiredTasksCompleted = requiredCompletedCount,
+                RequiredTasksTotal = requiredTaskIds.Count,
                 XpEarned = totalXp,
                 PhotoCount = 0,
                 UpdatedAt = DateTime.Now
@@ -362,6 +377,8 @@ public class TaskService : ITaskService
         }
         else
         {
+            progress.RequiredTasksCompleted = requiredCompletedCount;
+            progress.RequiredTasksTotal = requiredTaskIds.Count;
             progress.TasksCompleted = completedCount;
             progress.TasksTotal = tasks.Count;
             progress.XpEarned = totalXp;
