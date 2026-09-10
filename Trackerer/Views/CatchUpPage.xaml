@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Trackerer.ViewModels"
+             xmlns:controls="clr-namespace:Trackerer.Controls"
+             x:Class="Trackerer.Views.CatchUpPage"
+             x:DataType="vm:CatchUpViewModel"
+             Title="Catch Up"
+             Shell.NavBarIsVisible="False">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="20" RowSpacing="15">
+
+        <Label Grid.Row="0"
+               Text="You've got a day to catch up on"
+               FontSize="22"
+               FontAttributes="Bold"/>
+
+        <VerticalStackLayout Grid.Row="1" Spacing="5">
+            <Label Text="{Binding DateText}" FontSize="18" TextColor="{StaticResource Primary}"/>
+            <Label Text="Tick off anything you actually did that day. Leave the rest unticked and the challenge restarts at Day 1 — that's the strict 75Hard rule."
+                   FontSize="13" TextColor="Gray"/>
+        </VerticalStackLayout>
+
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Tasks}">
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:CatchUpTaskItemViewModel">
+                    <Border Margin="0,5"
+                           Padding="15"
+                           Stroke="{AppThemeBinding Light=#E0E0E0, Dark=#404040}"
+                           BackgroundColor="{AppThemeBinding Light=#FFFFFF, Dark=#1E1E1E}"
+                           StrokeThickness="1"
+                           StrokeShape="RoundRectangle 10">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:CatchUpViewModel}}, Path=ToggleTaskCommand}"
+                                                 CommandParameter="{Binding .}"/>
+                        </Border.GestureRecognizers>
+
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+                            <controls:TaskIconView Grid.Column="0"
+                                  IconKind="{Binding Task.IconKind}"
+                                  PresetIcon="{Binding Task.Icon}"
+                                  CustomText="{Binding Task.CustomIconText}"
+                                  DrawingData="{Binding Task.IconDrawingData}"
+                                  IconSize="28"
+                                  VerticalOptions="Center"
+                                  Margin="0,0,15,0"/>
+
+                            <Label Grid.Column="1"
+                                  Text="{Binding Task.Name}"
+                                  FontSize="16"
+                                  VerticalOptions="Center">
+                                <Label.Triggers>
+                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                        <Setter Property="Opacity" Value="0.6"/>
+                                    </DataTrigger>
+                                </Label.Triggers>
+                            </Label>
+
+                            <Label Grid.Column="2"
+                                  Text="{Binding XpText}"
+                                  FontSize="14"
+                                  TextColor="{StaticResource Primary}"
+                                  VerticalOptions="Center"
+                                  Margin="10,0"/>
+
+                            <!-- InputTransparent so the tap always falls through to the card's
+                                 own gesture recognizer, same reasoning as the Tasks tab. -->
+                            <CheckBox Grid.Column="3"
+                                     IsChecked="{Binding IsCompleted}"
+                                     VerticalOptions="Center"
+                                     InputTransparent="True"/>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <Button Grid.Row="3"
+                Text="Continue"
+                Command="{Binding ContinueCommand}"
+                BackgroundColor="{StaticResource Primary}"/>
+
+    </Grid>
+
+</ContentPage>

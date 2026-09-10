@@ -20,9 +20,10 @@ public class Challenge
     public DateTime CreatedAt { get; set; }
 
     /// <summary>
-    /// The last calendar date this challenge was checked for a missed required task.
-    /// Used so <see cref="Services.ChallengeService.CheckAndApplyDailyResetAsync"/> only
-    /// evaluates each past day once, even if the app is opened multiple times per day.
+    /// The last calendar day that has been finalized (pass/fail decided) for a missed
+    /// required task. Used so <see cref="Services.ChallengeService.FinalizeDayAsync"/> only
+    /// evaluates each past day once, even if the app is opened multiple times per day —
+    /// see <see cref="Services.ChallengeService.GetPendingCatchUpDateAsync"/>.
     /// </summary>
     public DateTime LastResetCheckDate { get; set; }
 

@@ -111,30 +111,16 @@ public class ChallengeService : IChallengeService
         return true;
     }
 
-    public async Task<bool> CheckAndApplyDailyResetAsync(int challengeId)
+    public async Task<DateTime?> GetPendingCatchUpDateAsync(int challengeId)
     {
         var challenge = await _challengeRepository.GetByIdAsync(challengeId);
-        if (challenge == null || !challenge.IsActive) return false;
+        if (challenge == null || !challenge.IsActive) return null;
 
-        var today = DateTime.Today;
-        var yesterday = today.AddDays(-1);
+        var yesterday = DateTime.Today.AddDays(-1);
 
-        // LastResetCheckDate tracks the last day that has actually been walked by the loop
-        // below (i.e. yesterday-or-earlier, since a day in progress can't be judged yet).
-        // It must NOT be set to `today` — a day can only be evaluated once it's over, so the
-        // loop here only ever inspects days strictly before `today`. Marking `today` itself as
-        // "checked" before it has elapsed means the very next time the app opens (tomorrow),
-        // checkFrom would start at today+1 and permanently skip evaluating today — every day
-        // would silently escape being checked forever. (This was a real, ~always-on bug: it
-        // meant a missed required task never actually extended/reset the challenge.)
-        if (challenge.LastResetCheckDate.Date >= yesterday)
-        {
-            // Already evaluated everything through yesterday, nothing new to check.
-            return false;
-        }
-
-        // Walk every full day between the last check (or the challenge start) and yesterday,
-        // looking for days that missed a required task.
+        // A day can only be judged once it's over, so the oldest day that might still need
+        // finalizing is whatever comes right after the last one we finalized (or the challenge
+        // start, if none have been finalized yet) — capped at yesterday, since today isn't over.
         var checkFrom = challenge.LastResetCheckDate == default
             ? challenge.StartDate.Date
             : challenge.LastResetCheckDate.Date.AddDays(1);
@@ -143,44 +129,77 @@ public class ChallengeService : IChallengeService
             checkFrom = challenge.StartDate.Date;
         }
 
+        return checkFrom <= yesterday ? checkFrom : null;
+    }
+
+    public async Task<DateTime?> AdvanceCatchUpAsync(int challengeId)
+    {
+        while (true)
+        {
+            var pending = await GetPendingCatchUpDateAsync(challengeId);
+            if (pending == null) return null;
+
+            if (await HasIncompleteRequiredTasksAsync(challengeId, pending.Value))
+            {
+                // This day still needs the user's attention — stop here and let them catch up
+                // on it (via a UI backed by FinalizeDayAsync) rather than silently deciding
+                // pass/fail on their behalf before they've had the chance to fix it.
+                return pending;
+            }
+
+            // Every required task was already done at the time — nothing to catch up on,
+            // resolve it silently and keep scanning in case more than one day is pending.
+            await FinalizeDayAsync(challengeId, pending.Value);
+        }
+    }
+
+    public async Task<bool> FinalizeDayAsync(int challengeId, DateTime date)
+    {
+        var challenge = await _challengeRepository.GetByIdAsync(challengeId);
+        if (challenge == null || !challenge.IsActive) return false;
+
+        var normalizedDate = date.Date;
+        var today = DateTime.Today;
+        var yesterday = today.AddDays(-1);
+
+        if (await HasIncompleteRequiredTasksAsync(challengeId, normalizedDate))
+        {
+            // Still missing a required task -> restart at Day 1, per strict 75Hard rules.
+            challenge.StartDate = today;
+            challenge.EndDate = today.AddDays(challenge.Duration - 1);
+            challenge.RestartCount++;
+            challenge.LastResetCheckDate = yesterday;
+            await _challengeRepository.UpdateAsync(challenge);
+
+            var progress = await _userProgressRepository.GetProgressForChallengeAsync(challengeId);
+            if (progress != null)
+            {
+                progress.CurrentStreak = 0;
+                progress.LastCompletionDate = DateTime.MinValue;
+                progress.UpdatedAt = DateTime.Now;
+                await _userProgressRepository.UpdateAsync(progress);
+            }
+
+            return true;
+        }
+
+        // All required tasks done (whether ticked at the time or caught up on since) — this
+        // day is resolved as a full pass. Only ever advances LastResetCheckDate forward one
+        // day at a time so a later pending day is never skipped over.
+        challenge.LastResetCheckDate = normalizedDate;
+        await _challengeRepository.UpdateAsync(challenge);
+        return false;
+    }
+
+    private async Task<bool> HasIncompleteRequiredTasksAsync(int challengeId, DateTime date)
+    {
         var requiredTasks = (await _taskRepository.GetActiveTasksForChallengeAsync(challengeId))
             .Where(t => t.IsRequired)
             .ToList();
+        if (requiredTasks.Count == 0) return false; // nothing configured yet, can't have missed anything
 
-        for (var day = checkFrom; day < today; day = day.AddDays(1))
-        {
-            if (requiredTasks.Count == 0) continue; // nothing configured yet, can't have missed anything
-
-            var completions = await _taskCompletionRepository.GetCompletionsForDateAsync(day, challengeId);
-            var allRequiredDone = requiredTasks.All(rt => completions.Any(c => c.TaskId == rt.Id && c.Completed));
-
-            if (!allRequiredDone)
-            {
-                // Missed a required task -> restart at Day 1, per strict 75Hard rules. Once
-                // this fires the challenge starts over as of today, so every day between here
-                // and `today` is moot — no need to keep walking the rest of the range.
-                challenge.StartDate = today;
-                challenge.EndDate = today.AddDays(challenge.Duration - 1);
-                challenge.RestartCount++;
-                challenge.LastResetCheckDate = yesterday;
-                await _challengeRepository.UpdateAsync(challenge);
-
-                var progress = await _userProgressRepository.GetProgressForChallengeAsync(challengeId);
-                if (progress != null)
-                {
-                    progress.CurrentStreak = 0;
-                    progress.LastCompletionDate = DateTime.MinValue;
-                    progress.UpdatedAt = DateTime.Now;
-                    await _userProgressRepository.UpdateAsync(progress);
-                }
-
-                return true;
-            }
-        }
-
-        challenge.LastResetCheckDate = yesterday;
-        await _challengeRepository.UpdateAsync(challenge);
-        return false;
+        var completions = await _taskCompletionRepository.GetCompletionsForDateAsync(date, challengeId);
+        return requiredTasks.Any(rt => !completions.Any(c => c.TaskId == rt.Id && c.Completed));
     }
 
     public async Task InitializeUserProgressAsync(int challengeId)

@@ -69,14 +69,16 @@ public partial class DashboardViewModel : ObservableObject
 
             if (CurrentChallenge != null)
             {
-                var wasReset = await _challengeService.CheckAndApplyDailyResetAsync(CurrentChallenge.Id);
-                if (wasReset)
+                // Silently resolve any earlier day that was already fully done, and stop at the
+                // first one that still needs the user's attention (an incomplete required task)
+                // — rather than deciding pass/fail on their behalf before they've had a chance
+                // to go back and tick off what they actually did. Send them to that catch-up
+                // screen instead of showing the (possibly stale) dashboard underneath it.
+                var pendingDate = await _challengeService.AdvanceCatchUpAsync(CurrentChallenge.Id);
+                if (pendingDate != null)
                 {
-                    CurrentChallenge = await _challengeService.GetActiveChallengeAsync();
-                    await Shell.Current.DisplayAlert(
-                        "Back to Day 1",
-                        "A required task was missed, so the challenge restarted at Day 1. You've got this!",
-                        "OK");
+                    await Shell.Current.GoToAsync($"catchup?date={pendingDate.Value:yyyy-MM-dd}");
+                    return;
                 }
 
                 // Reconcile "photo" tasks in case a photo was taken without the Tasks tab
