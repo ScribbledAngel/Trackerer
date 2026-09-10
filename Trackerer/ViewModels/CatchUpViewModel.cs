@@ -91,8 +91,8 @@ public partial class CatchUpViewModel : ObservableObject, IQueryAttributable
             if (wasReset)
             {
                 await Shell.Current.DisplayAlert(
-                    "Back to Day 1",
-                    $"Not all required tasks were completed for {_date:MMM d}, so the challenge restarted at Day 1. You've got this!",
+                    "Streak Reset",
+                    $"Not all required tasks were completed for {_date:MMM d}, so that day didn't count and your streak has reset. You've got this!",
                     "OK");
             }
 

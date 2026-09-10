@@ -85,7 +85,7 @@ public partial class DashboardViewModel : ObservableObject
                 // having been opened since (see ChallengeTask.AutoCompleteOnPhoto).
                 await _taskService.SyncPhotoTaskCompletionsAsync(CurrentChallenge.Id, DateTime.Today);
 
-                CurrentDay = CurrentChallenge!.CurrentDay;
+                CurrentDay = await _challengeService.GetCurrentDayAsync(CurrentChallenge.Id);
                 CurrentXp = await _xpService.GetCurrentXpAsync(CurrentChallenge.Id);
                 CurrentLevel = await _xpService.GetCurrentLevelAsync(CurrentChallenge.Id);
                 LevelProgress = await _xpService.GetLevelProgressAsync(CurrentChallenge.Id);

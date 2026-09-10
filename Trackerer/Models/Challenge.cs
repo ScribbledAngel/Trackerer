@@ -28,30 +28,9 @@ public class Challenge
     public DateTime LastResetCheckDate { get; set; }
 
     /// <summary>
-    /// How many times this challenge has been restarted back to Day 1 after a missed
-    /// required task (strict 75Hard rule).
+    /// Lifetime stat: how many times a required task has been missed on a finalized day
+    /// (see <see cref="Services.ChallengeService.FinalizeDayAsync"/>). Purely informational —
+    /// it no longer drives the day count; see <see cref="Services.ChallengeService.GetCurrentDayAsync"/>.
     /// </summary>
     public int RestartCount { get; set; }
-
-    [Ignore]
-    public int CurrentDay
-    {
-        get
-        {
-            if (!IsActive) return 0;
-            var days = (DateTime.Today - StartDate.Date).Days + 1;
-            return Math.Max(1, Math.Min(days, Duration));
-        }
-    }
-
-    [Ignore]
-    public int DaysRemaining
-    {
-        get
-        {
-            if (!IsActive) return 0;
-            var remaining = (EndDate.Date - DateTime.Today).Days;
-            return Math.Max(0, remaining);
-        }
-    }
 }

@@ -17,7 +17,7 @@
 
         <VerticalStackLayout Grid.Row="1" Spacing="5">
             <Label Text="{Binding DateText}" FontSize="18" TextColor="{StaticResource Primary}"/>
-            <Label Text="Tick off anything you actually did that day. Leave the rest unticked and the challenge restarts at Day 1 — that's the strict 75Hard rule."
+            <Label Text="Tick off anything you actually did that day. Leave the rest unticked and your streak resets — that's the strict 75Hard rule."
                    FontSize="13" TextColor="Gray"/>
         </VerticalStackLayout>
 

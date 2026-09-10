@@ -47,7 +47,7 @@
                             </HorizontalStackLayout>
                         </VerticalStackLayout>
 
-                        <Label Text="{Binding CurrentChallenge.CurrentDay, StringFormat='Currently on Day {0}'}"
+                        <Label Text="{Binding CurrentDay, StringFormat='Currently on Day {0}'}"
                                FontSize="14"
                                TextColor="Gray"/>
 

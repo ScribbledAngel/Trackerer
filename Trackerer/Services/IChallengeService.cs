@@ -32,10 +32,19 @@ public interface IChallengeService
 
     /// <summary>
     /// Finalizes one specific day (in practice always yesterday, per
-    /// <see cref="GetPendingCatchUpDateAsync"/>): if every required task is complete (whether
-    /// checked off at the time or retroactively since), the day passes and is marked resolved.
-    /// Otherwise the challenge restarts at Day 1 (strict 75Hard rule) as of today. Returns true
-    /// if a restart just happened.
+    /// <see cref="GetPendingCatchUpDateAsync"/>): marks it resolved so it isn't asked about
+    /// again. Returns true if it still had an incomplete required task (which naturally shows
+    /// up as a broken streak once <see cref="GetCurrentDayAsync"/>/the streak recompute next
+    /// run), false if every required task was complete (checked off at the time or
+    /// retroactively since).
     /// </summary>
     Task<bool> FinalizeDayAsync(int challengeId, DateTime date);
+
+    /// <summary>
+    /// The challenge's current day number: however many consecutive required-complete days
+    /// you're on (the current streak) plus the day you're currently working on, capped at the
+    /// challenge's Duration. Deliberately not calendar-based — a day missed further back than
+    /// yesterday doesn't keep counting against you once the streak has since recovered.
+    /// </summary>
+    Task<int> GetCurrentDayAsync(int challengeId);
 }

@@ -10,19 +10,22 @@ public class ChallengeService : IChallengeService
     private readonly IAchievementService _achievementService;
     private readonly ITaskRepository _taskRepository;
     private readonly ITaskCompletionRepository _taskCompletionRepository;
+    private readonly IXpService _xpService;
 
     public ChallengeService(
         IChallengeRepository challengeRepository,
         IUserProgressRepository userProgressRepository,
         IAchievementService achievementService,
         ITaskRepository taskRepository,
-        ITaskCompletionRepository taskCompletionRepository)
+        ITaskCompletionRepository taskCompletionRepository,
+        IXpService xpService)
     {
         _challengeRepository = challengeRepository;
         _userProgressRepository = userProgressRepository;
         _achievementService = achievementService;
         _taskRepository = taskRepository;
         _taskCompletionRepository = taskCompletionRepository;
+        _xpService = xpService;
     }
 
     public async Task<Challenge?> GetActiveChallengeAsync()
@@ -151,35 +154,35 @@ public class ChallengeService : IChallengeService
         if (challenge == null || !challenge.IsActive) return false;
 
         var normalizedDate = date.Date;
-        var today = DateTime.Today;
-        var yesterday = today.AddDays(-1);
+        var hasIncomplete = await HasIncompleteRequiredTasksAsync(challengeId, normalizedDate);
 
-        if (await HasIncompleteRequiredTasksAsync(challengeId, normalizedDate))
+        // The "day count" is entirely derived from the current streak (see
+        // GetCurrentDayAsync/XpService.RecalculateStreakAsync, which reads the real
+        // TaskCompletion history directly) — so finalizing a day never needs to mutate
+        // StartDate/EndDate. A missed day just naturally shows up as a lower day number and a
+        // reset streak once it's recomputed; RestartCount here is kept purely as a lifetime
+        // "how many times has this happened" stat.
+        if (hasIncomplete)
         {
-            // Still missing a required task -> restart at Day 1, per strict 75Hard rules.
-            challenge.StartDate = today;
-            challenge.EndDate = today.AddDays(challenge.Duration - 1);
             challenge.RestartCount++;
-            challenge.LastResetCheckDate = yesterday;
-            await _challengeRepository.UpdateAsync(challenge);
-
-            var progress = await _userProgressRepository.GetProgressForChallengeAsync(challengeId);
-            if (progress != null)
-            {
-                progress.CurrentStreak = 0;
-                progress.LastCompletionDate = DateTime.MinValue;
-                progress.UpdatedAt = DateTime.Now;
-                await _userProgressRepository.UpdateAsync(progress);
-            }
-
-            return true;
         }
 
-        // All required tasks done (whether ticked at the time or caught up on since) — this
-        // day is resolved as a full pass.
         challenge.LastResetCheckDate = normalizedDate;
         await _challengeRepository.UpdateAsync(challenge);
-        return false;
+        return hasIncomplete;
+    }
+
+    public async Task<int> GetCurrentDayAsync(int challengeId)
+    {
+        var challenge = await _challengeRepository.GetByIdAsync(challengeId);
+        if (challenge == null || !challenge.IsActive) return 0;
+
+        // "Day N" is however many consecutive required-complete days you're on, plus the day
+        // you're currently working on — i.e. CurrentStreak (consecutive complete days ending
+        // yesterday or today) + 1. This deliberately ignores calendar dates entirely: an old
+        // gap further back than yesterday doesn't matter once the streak has since recovered.
+        var currentStreak = await _xpService.GetCurrentStreakAsync(challengeId);
+        return Math.Min(currentStreak + 1, challenge.Duration);
     }
 
     private async Task<bool> HasIncompleteRequiredTasksAsync(int challengeId, DateTime date)

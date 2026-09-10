@@ -16,6 +16,9 @@ public partial class SettingsViewModel : ObservableObject
     private Challenge? _currentChallenge;
 
     [ObservableProperty]
+    private int _currentDay;
+
+    [ObservableProperty]
     private ObservableCollection<ChallengeTask> _tasks = new();
 
     [ObservableProperty]
@@ -56,6 +59,7 @@ public partial class SettingsViewModel : ObservableObject
             {
                 EditChallengeName = CurrentChallenge.Name;
                 EditChallengeDuration = CurrentChallenge.Duration;
+                CurrentDay = await _challengeService.GetCurrentDayAsync(CurrentChallenge.Id);
 
                 var tasks = await _taskService.GetTasksForChallengeAsync(CurrentChallenge.Id);
                 Tasks = new ObservableCollection<ChallengeTask>(tasks);
@@ -153,8 +157,8 @@ public partial class SettingsViewModel : ObservableObject
 
         CurrentChallenge.Name = EditChallengeName;
         CurrentChallenge.Duration = EditChallengeDuration;
-        // Keep EndDate in sync with the new duration — it's what CurrentDay/DaysRemaining are
-        // computed from, so this is what actually makes the new duration take effect.
+        // EndDate is purely informational display now (the day count itself is streak-derived,
+        // see GetCurrentDayAsync) — keep it roughly in sync so "Ends {date}" still reads sensibly.
         CurrentChallenge.EndDate = CurrentChallenge.StartDate.AddDays(EditChallengeDuration - 1);
 
         await _challengeService.UpdateChallengeAsync(CurrentChallenge);
