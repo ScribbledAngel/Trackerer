@@ -118,39 +118,31 @@ public class ChallengeService : IChallengeService
 
         var yesterday = DateTime.Today.AddDays(-1);
 
-        // A day can only be judged once it's over, so the oldest day that might still need
-        // finalizing is whatever comes right after the last one we finalized (or the challenge
-        // start, if none have been finalized yet) — capped at yesterday, since today isn't over.
-        var checkFrom = challenge.LastResetCheckDate == default
-            ? challenge.StartDate.Date
-            : challenge.LastResetCheckDate.Date.AddDays(1);
-        if (checkFrom < challenge.StartDate.Date)
-        {
-            checkFrom = challenge.StartDate.Date;
-        }
-
-        return checkFrom <= yesterday ? checkFrom : null;
+        // Only the single most recently elapsed day (yesterday) is ever in play — an older gap
+        // that was never opened/resolved at the time (e.g. the app wasn't opened for a few
+        // days) is water under the bridge as long as yesterday itself was a full pass. This is
+        // deliberately NOT a backlog walked in order: a stale miss from days ago shouldn't keep
+        // blocking today just because it was never individually addressed back then.
+        if (yesterday < challenge.StartDate.Date) return null; // challenge hasn't had a full day elapse yet
+        return challenge.LastResetCheckDate.Date < yesterday ? yesterday : null;
     }
 
     public async Task<DateTime?> AdvanceCatchUpAsync(int challengeId)
     {
-        while (true)
+        var pending = await GetPendingCatchUpDateAsync(challengeId);
+        if (pending == null) return null;
+
+        if (await HasIncompleteRequiredTasksAsync(challengeId, pending.Value))
         {
-            var pending = await GetPendingCatchUpDateAsync(challengeId);
-            if (pending == null) return null;
-
-            if (await HasIncompleteRequiredTasksAsync(challengeId, pending.Value))
-            {
-                // This day still needs the user's attention — stop here and let them catch up
-                // on it (via a UI backed by FinalizeDayAsync) rather than silently deciding
-                // pass/fail on their behalf before they've had the chance to fix it.
-                return pending;
-            }
-
-            // Every required task was already done at the time — nothing to catch up on,
-            // resolve it silently and keep scanning in case more than one day is pending.
-            await FinalizeDayAsync(challengeId, pending.Value);
+            // Yesterday still needs the user's attention — stop here and let them catch up on
+            // it (via a UI backed by FinalizeDayAsync) rather than silently deciding pass/fail
+            // on their behalf before they've had the chance to fix it.
+            return pending;
         }
+
+        // Already fully done — nothing to catch up on, resolve it silently.
+        await FinalizeDayAsync(challengeId, pending.Value);
+        return null;
     }
 
     public async Task<bool> FinalizeDayAsync(int challengeId, DateTime date)
@@ -184,8 +176,7 @@ public class ChallengeService : IChallengeService
         }
 
         // All required tasks done (whether ticked at the time or caught up on since) — this
-        // day is resolved as a full pass. Only ever advances LastResetCheckDate forward one
-        // day at a time so a later pending day is never skipped over.
+        // day is resolved as a full pass.
         challenge.LastResetCheckDate = normalizedDate;
         await _challengeRepository.UpdateAsync(challenge);
         return false;

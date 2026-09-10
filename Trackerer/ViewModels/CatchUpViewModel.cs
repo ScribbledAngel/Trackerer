@@ -94,22 +94,9 @@ public partial class CatchUpViewModel : ObservableObject, IQueryAttributable
                     "Back to Day 1",
                     $"Not all required tasks were completed for {_date:MMM d}, so the challenge restarted at Day 1. You've got this!",
                     "OK");
-                await Shell.Current.GoToAsync("//challenges/dashboard");
-                return;
             }
 
-            // That day passed — see if another earlier day is still waiting on the user too
-            // (e.g. the app wasn't opened for a few days) before heading back to the Dashboard.
-            var nextPending = await _challengeService.AdvanceCatchUpAsync(_challengeId);
-            if (nextPending == null)
-            {
-                await Shell.Current.GoToAsync("//challenges/dashboard");
-            }
-            else
-            {
-                _date = nextPending.Value;
-                await LoadAsync();
-            }
+            await Shell.Current.GoToAsync("//challenges/dashboard");
         }
         finally
         {
