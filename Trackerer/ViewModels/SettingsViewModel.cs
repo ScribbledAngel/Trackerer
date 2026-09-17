@@ -19,6 +19,9 @@ public partial class SettingsViewModel : ObservableObject
     private int _currentDay;
 
     [ObservableProperty]
+    private DateTime _projectedEndDate;
+
+    [ObservableProperty]
     private ObservableCollection<ChallengeTask> _tasks = new();
 
     [ObservableProperty]
@@ -60,6 +63,7 @@ public partial class SettingsViewModel : ObservableObject
                 EditChallengeName = CurrentChallenge.Name;
                 EditChallengeDuration = CurrentChallenge.Duration;
                 CurrentDay = await _challengeService.GetCurrentDayAsync(CurrentChallenge.Id);
+                ProjectedEndDate = await _challengeService.GetProjectedEndDateAsync(CurrentChallenge.Id);
 
                 var tasks = await _taskService.GetTasksForChallengeAsync(CurrentChallenge.Id);
                 Tasks = new ObservableCollection<ChallengeTask>(tasks);

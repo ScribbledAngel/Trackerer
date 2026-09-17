@@ -47,4 +47,12 @@ public interface IChallengeService
     /// yesterday doesn't keep counting against you once the streak has since recovered.
     /// </summary>
     Task<int> GetCurrentDayAsync(int challengeId);
+
+    /// <summary>
+    /// The projected finish date if the current streak holds: today + however many days of
+    /// Duration remain past the current day number. Recalculates every time it's called (it's
+    /// not a stored field) so it moves whenever <see cref="GetCurrentDayAsync"/> does, rather
+    /// than sitting fixed at the original start date once a required task has ever been missed.
+    /// </summary>
+    Task<DateTime> GetProjectedEndDateAsync(int challengeId);
 }

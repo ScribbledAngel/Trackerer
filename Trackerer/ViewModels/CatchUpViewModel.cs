@@ -62,8 +62,10 @@ public partial class CatchUpViewModel : ObservableObject, IQueryAttributable
             Tasks.Clear();
             foreach (var task in tasks)
             {
-                var isCompleted = completions.FirstOrDefault(c => c.TaskId == task.Id)?.Completed ?? false;
-                Tasks.Add(new CatchUpTaskItemViewModel(task, isCompleted, ToggleTaskCommand));
+                var completion = completions.FirstOrDefault(c => c.TaskId == task.Id);
+                var isCompleted = completion?.Completed ?? false;
+                var quantityLogged = completion?.QuantityLogged ?? 0;
+                Tasks.Add(new CatchUpTaskItemViewModel(task, isCompleted, quantityLogged, ToggleTaskCommand));
             }
         }
         finally
@@ -75,10 +77,55 @@ public partial class CatchUpViewModel : ObservableObject, IQueryAttributable
     [RelayCommand]
     private async Task ToggleTaskAsync(CatchUpTaskItemViewModel item)
     {
-        // A catch-up tick just marks the task done for that past date — same underlying call
-        // the Tasks tab uses for "today", it just targets an earlier SelectedDate here.
+        // Quantity/Pomodoro tasks aren't a plain yes/no — a bare toggle here would either mark
+        // them done with no actual amount/repeats behind it, or (worse) flip an already-earned
+        // completion back off despite the logged amount still meeting the target. Route them
+        // through the same logic the Tasks tab uses instead.
+        if (item.IsQuantity)
+        {
+            await AddQuantityAsync(item);
+            return;
+        }
+
+        if (item.IsPomodoro)
+        {
+            // No redoing a live timer retroactively — a tap just confirms the repeats were
+            // done. Forward-only (like MarkTaskCompleteAsync), since there's no sensible
+            // "undo" for a completed Pomodoro here.
+            await _taskService.MarkTaskCompleteAsync(item.Task.Id, _date);
+            item.IsCompleted = true;
+            return;
+        }
+
         await _taskService.ToggleTaskCompletionAsync(item.Task.Id, _date);
         item.IsCompleted = !item.IsCompleted;
+    }
+
+    private async Task AddQuantityAsync(CatchUpTaskItemViewModel item)
+    {
+        var remaining = Math.Max(0, item.Task.QuantityTarget - item.QuantityLogged);
+        var promptMessage = remaining > 0
+            ? $"How much {item.Task.QuantityUnit} did you actually do on {_date:MMM d}? ({remaining:0.##} {item.Task.QuantityUnit} remaining)"
+            : $"Already at target — add more {item.Task.QuantityUnit} anyway?";
+
+        var input = await Shell.Current.DisplayPromptAsync(
+            item.Task.Name,
+            promptMessage,
+            "Add", "Cancel",
+            placeholder: "e.g. 0.5",
+            keyboard: Keyboard.Numeric);
+
+        if (string.IsNullOrWhiteSpace(input)) return;
+
+        if (!double.TryParse(input, out var amount) || amount <= 0)
+        {
+            await Shell.Current.DisplayAlert("Error", "Please enter a number greater than 0", "OK");
+            return;
+        }
+
+        var newTotal = await _taskService.AddQuantityAsync(item.Task.Id, _date, amount);
+        item.QuantityLogged = newTotal;
+        item.IsCompleted = newTotal >= item.Task.QuantityTarget;
     }
 
     [RelayCommand]
@@ -105,8 +152,7 @@ public partial class CatchUpViewModel : ObservableObject, IQueryAttributable
     }
 }
 
-/// <summary>One task row on the catch-up screen — a plain checkbox regardless of task type
-/// (Pomodoro/Quantity tasks are simply marked done or not here, no timer/quantity entry).</summary>
+/// <summary>One task row on the catch-up screen.</summary>
 public partial class CatchUpTaskItemViewModel : ObservableObject
 {
     public ChallengeTask Task { get; }
@@ -114,14 +160,24 @@ public partial class CatchUpTaskItemViewModel : ObservableObject
     [ObservableProperty]
     private bool _isCompleted;
 
+    [ObservableProperty]
+    private double _quantityLogged;
+
     public IRelayCommand<CatchUpTaskItemViewModel> ToggleCommand { get; }
 
-    public CatchUpTaskItemViewModel(ChallengeTask task, bool isCompleted, IRelayCommand<CatchUpTaskItemViewModel> toggleCommand)
+    public CatchUpTaskItemViewModel(ChallengeTask task, bool isCompleted, double quantityLogged, IRelayCommand<CatchUpTaskItemViewModel> toggleCommand)
     {
         Task = task;
         IsCompleted = isCompleted;
+        QuantityLogged = quantityLogged;
         ToggleCommand = toggleCommand;
     }
 
+    public bool IsQuantity => Task.TaskType == TaskType.Quantity;
+    public bool IsPomodoro => Task.TaskType == TaskType.Pomodoro;
+    public bool IsStandard => !IsQuantity && !IsPomodoro;
+    public bool ShowCheckbox => !IsQuantity;
+
     public string XpText => $"{Task.XpReward} XP";
+    public string QuantityProgressText => $"{QuantityLogged:0.##} / {Task.QuantityTarget:0.##} {Task.QuantityUnit}";
 }

@@ -185,6 +185,19 @@ public class ChallengeService : IChallengeService
         return Math.Min(currentStreak + 1, challenge.Duration);
     }
 
+    public async Task<DateTime> GetProjectedEndDateAsync(int challengeId)
+    {
+        var challenge = await _challengeRepository.GetByIdAsync(challengeId);
+        if (challenge == null) return DateTime.Today;
+
+        // The projected finish date if the current streak holds from here: today counts as
+        // whatever "Day N" it currently is, so Duration - N more days finishes it out. This
+        // moves whenever the streak does, instead of sitting fixed at the original
+        // StartDate + Duration once a required task has ever been missed.
+        var currentDay = await GetCurrentDayAsync(challengeId);
+        return DateTime.Today.AddDays(challenge.Duration - currentDay);
+    }
+
     private async Task<bool> HasIncompleteRequiredTasksAsync(int challengeId, DateTime date)
     {
         var requiredTasks = (await _taskRepository.GetActiveTasksForChallengeAsync(challengeId))

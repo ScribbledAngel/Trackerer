@@ -262,7 +262,7 @@ public class TaskService : ITaskService
             await _taskCompletionRepository.UpdateAsync(completion);
         }
 
-        var justCompleted = !completion.Completed && newTotal >= task.QuantityTarget;
+        var justCompleted = !completion.Completed && IsAtOrAboveTarget(newTotal, task.QuantityTarget);
         if (justCompleted)
         {
             completion.Completed = true;
@@ -276,6 +276,14 @@ public class TaskService : ITaskService
 
         return newTotal;
     }
+
+    // A target reached via several partial amounts (e.g. 3.33 + 3.33 + 3.34) can land a hair
+    // under the exact target due to floating-point summation — comparing with a small
+    // tolerance avoids a fully-logged task being stuck looking incomplete over a rounding
+    // error smaller than what's ever shown to the user (values display to 2 decimal places).
+    private const double QuantityTargetTolerance = 0.001;
+
+    private static bool IsAtOrAboveTarget(double total, double target) => total >= target - QuantityTargetTolerance;
 
     public async Task<double> RemoveQuantityLogEntryAsync(int taskId, DateTime date, int amountIndex)
     {
@@ -295,7 +303,7 @@ public class TaskService : ITaskService
         completion.QuantityLogged = newTotal;
         completion.QuantityLogJson = log.ToJson();
 
-        var droppedBelowTarget = completion.Completed && newTotal < task.QuantityTarget;
+        var droppedBelowTarget = completion.Completed && !IsAtOrAboveTarget(newTotal, task.QuantityTarget);
         if (droppedBelowTarget)
         {
             completion.Completed = false;

@@ -45,17 +45,20 @@
                                   VerticalOptions="Center"
                                   Margin="0,0,15,0"/>
 
-                            <Label Grid.Column="1"
-                                  Text="{Binding Task.Name}"
-                                  FontSize="16"
-                                  VerticalOptions="Center">
-                                <Label.Triggers>
-                                    <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
-                                        <Setter Property="TextDecorations" Value="Strikethrough"/>
-                                        <Setter Property="Opacity" Value="0.6"/>
-                                    </DataTrigger>
-                                </Label.Triggers>
-                            </Label>
+                            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                                <Label Text="{Binding Task.Name}" FontSize="16">
+                                    <Label.Triggers>
+                                        <DataTrigger TargetType="Label" Binding="{Binding IsCompleted}" Value="True">
+                                            <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                            <Setter Property="Opacity" Value="0.6"/>
+                                        </DataTrigger>
+                                    </Label.Triggers>
+                                </Label>
+                                <Label Text="{Binding QuantityProgressText}"
+                                       FontSize="12"
+                                       TextColor="Gray"
+                                       IsVisible="{Binding IsQuantity}"/>
+                            </VerticalStackLayout>
 
                             <Label Grid.Column="2"
                                   Text="{Binding XpText}"
@@ -64,12 +67,16 @@
                                   VerticalOptions="Center"
                                   Margin="10,0"/>
 
-                            <!-- InputTransparent so the tap always falls through to the card's
+                            <!-- Standard/Pomodoro tasks only — Quantity tasks show progress
+                                 text instead (see above) since "done or not" isn't the right
+                                 shape for them; tapping the card opens the amount prompt.
+                                 InputTransparent so the tap always falls through to the card's
                                  own gesture recognizer, same reasoning as the Tasks tab. -->
                             <CheckBox Grid.Column="3"
                                      IsChecked="{Binding IsCompleted}"
                                      VerticalOptions="Center"
-                                     InputTransparent="True"/>
+                                     InputTransparent="True"
+                                     IsVisible="{Binding ShowCheckbox}"/>
                         </Grid>
                     </Border>
                 </DataTemplate>
