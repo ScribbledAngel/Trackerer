@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusDot.Views.ReadyPage">
+
+    <!-- Equal star rows keep the dot centred, matching the menu and focus screens. -->
+    <Grid RowDefinitions="*,Auto,*" Padding="32,16">
+
+        <VerticalStackLayout VerticalOptions="End" Spacing="12" MaximumWidthRequest="420">
+            <Label Text="rest your eyes softly on the dot. breathe normally, and blink whenever you need to." />
+            <Label Text="your mind will wander — that's expected. each time you notice, gently bring it back to the dot." />
+            <Label Text="bringing your focus back is the practice." FontFamily="OpenSansSemibold" />
+            <Label Text="there's no timer. a soft buzz means you're done." Style="{StaticResource Muted}" FontSize="14" />
+        </VerticalStackLayout>
+
+        <BoxView Grid.Row="1" Style="{StaticResource Dot}" Margin="0,48" />
+
+        <VerticalStackLayout Grid.Row="2" VerticalOptions="Start" Spacing="20" MaximumWidthRequest="420">
+            <Label HorizontalTextAlignment="Center" FontSize="14">
+                <Label.FormattedText>
+                    <FormattedString>
+                        <Span Text="don't tap the screen and don't leave the app. " FontFamily="OpenSansRegular" />
+                        <Span Text="if you do, the session fails." FontFamily="OpenSansSemibold" />
+                    </FormattedString>
+                </Label.FormattedText>
+            </Label>
+            <Button x:Name="BeginButton" Style="{StaticResource PillButton}" Clicked="OnBeginClicked" />
+            <Button Text="not now" Style="{StaticResource TextButton}" Clicked="OnNotNowClicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

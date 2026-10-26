@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusDot.Views.MenuPage">
+
+    <!-- Everything overlays one cell so the dot sits in exactly the same spot
+         it will occupy on the focus screen. -->
+    <Grid Padding="24,16">
+
+        <VerticalStackLayout VerticalOptions="Start" Margin="0,32,0,0" Spacing="6">
+            <Label Text="focus dot" HorizontalOptions="Center" CharacterSpacing="4" />
+            <Label Text="bringing your focus back is the practice"
+                   Style="{StaticResource Muted}" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+
+        <!-- Generous tap target around a small dot: tapping it begins. -->
+        <Grid WidthRequest="120" HeightRequest="120" BackgroundColor="Transparent"
+              HorizontalOptions="Center" VerticalOptions="Center">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnBeginClicked" />
+            </Grid.GestureRecognizers>
+            <BoxView Style="{StaticResource Dot}" />
+        </Grid>
+
+        <VerticalStackLayout VerticalOptions="End" Margin="0,0,0,24" Spacing="16">
+            <Grid ColumnDefinitions="56,*,56" WidthRequest="260" HorizontalOptions="Center">
+                <Button Text="−" Style="{StaticResource TextButton}" FontSize="24"
+                        Clicked="OnShorterClicked" />
+                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                    <VerticalStackLayout.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnNextTapped" />
+                    </VerticalStackLayout.GestureRecognizers>
+                    <Label Text="next session" Style="{StaticResource Muted}" FontSize="12"
+                           HorizontalOptions="Center" />
+                    <Label x:Name="NextLabel" FontSize="24" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+                <Button Grid.Column="2" Text="+" Style="{StaticResource TextButton}" FontSize="24"
+                        Clicked="OnLongerClicked" />
+            </Grid>
+
+            <Button Text="begin" Style="{StaticResource PillButton}" Clicked="OnBeginClicked" />
+
+            <Label x:Name="StatsLabel" Style="{StaticResource Muted}" FontSize="12"
+                   HorizontalOptions="Center" HorizontalTextAlignment="Center" />
+
+            <Button Text="how to practise" Style="{StaticResource TextButton}" Clicked="OnGuideClicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

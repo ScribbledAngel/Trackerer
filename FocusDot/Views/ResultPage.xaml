@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusDot.Views.ResultPage">
+
+    <Grid RowDefinitions="*,Auto,*" Padding="32,16">
+
+        <VerticalStackLayout VerticalOptions="End" Spacing="12" MaximumWidthRequest="420">
+            <Label x:Name="TitleLabel" FontSize="22" HorizontalOptions="Center" />
+            <Label x:Name="BodyLabel" HorizontalTextAlignment="Center" />
+        </VerticalStackLayout>
+
+        <BoxView x:Name="Dot" Grid.Row="1" Style="{StaticResource Dot}" Margin="0,48" />
+
+        <VerticalStackLayout Grid.Row="2" VerticalOptions="Start" Spacing="20" MaximumWidthRequest="420">
+            <Label x:Name="NextLabel" Style="{StaticResource Muted}" FontSize="14" HorizontalOptions="Center" />
+            <Button Text="done" Style="{StaticResource PillButton}" Clicked="OnDoneClicked" />
+            <Button x:Name="AgainButton" Style="{StaticResource TextButton}" Clicked="OnAgainClicked" />
+        </VerticalStackLayout>
+    </Grid>
+</ContentPage>

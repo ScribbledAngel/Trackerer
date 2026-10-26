@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="FocusDot.Views.GuidePage">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="32,48,32,32" Spacing="4" MaximumWidthRequest="480">
+
+            <Label Text="how to practise" FontSize="22" Margin="0,0,0,8" />
+
+            <Label Text="the one skill" Style="{StaticResource Heading}" />
+            <Label Text="your mind will wander. that isn't failing — it's the moment the training happens." />
+            <Label Text="researchers describe focused attention as a loop: the mind drifts, you notice, you bring it back, you stay a while. every return is one repetition, like lifting a weight. bringing your focus back is the main goal — not keeping a perfectly still mind." Margin="0,8,0,0" />
+
+            <Label Text="why a dot" Style="{StaticResource Heading}" />
+            <Label Text="gazing softly at a single point is an old practice — in yoga it's called trataka. small studies suggest a few weeks of daily point-gazing can sharpen attention and working memory. a dot gives your eyes and mind one simple place to rest." />
+
+            <Label Text="how to sit" Style="{StaticResource Heading}" />
+            <Label Text="· sit comfortably, with the phone where you can see it without straining." />
+            <Label Text="· keep your gaze soft rather than a hard stare. blink whenever you need to." />
+            <Label Text="· breathe normally." />
+            <Label Text="· when a thought shows up, don't argue with it or judge yourself. just come back to the dot." />
+
+            <Label Text="how it grows" Style="{StaticResource Heading}" />
+            <Label Text="you start at 5 seconds — short enough to succeed. each session you complete adds 3 seconds." />
+            <Label Text="short and daily beats long and rare. studies with beginners found benefits from around 10–15 minutes a day over several weeks, so there's no rush — let it build. the same time each day helps it become a habit." Margin="0,8,0,0" />
+            <Label Text="you can change the length any time from the menu: use − and +, or tap the number to type one in." Margin="0,8,0,0" />
+
+            <Label Text="the rules" Style="{StaticResource Heading}" />
+            <Label Text="no timer is shown, so there's no clock to watch. a soft buzz tells you when you're done." />
+            <Label Text="tapping the screen or leaving the app ends the session and it won't count — the length stays where it is until you complete it." Margin="0,8,0,0" />
+
+            <Button Text="back" Style="{StaticResource PillButton}" Margin="0,32,0,0" Clicked="OnBackClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
