@@ -51,9 +51,13 @@
                                FontSize="14"
                                TextColor="Gray"/>
 
-                        <Label Text="{Binding CurrentChallenge.StartDate, StringFormat='Started {0:MMM d, yyyy}'}"
-                               FontSize="14"
-                               TextColor="Gray"/>
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Start Date" FontSize="14"/>
+                            <DatePicker Date="{Binding EditChallengeStartDate}"/>
+                            <Label Text="Change this if your challenge actually started on a different day — useful for backdating so you can go back and fill in earlier days."
+                                   FontSize="12"
+                                   TextColor="Gray"/>
+                        </VerticalStackLayout>
 
                         <Label Text="{Binding ProjectedEndDate, StringFormat='Ends {0:MMM d, yyyy}'}"
                                FontSize="14"

@@ -58,6 +58,8 @@ namespace Trackerer
             builder.Services.AddSingleton<IComparisonMetricTypeRepository, ComparisonMetricTypeRepository>();
             builder.Services.AddSingleton<IComparisonMetricValueRepository, ComparisonMetricValueRepository>();
             builder.Services.AddSingleton<IPREntryRepository, PREntryRepository>();
+            builder.Services.AddSingleton<IPhotoAlignmentRepository, PhotoAlignmentRepository>();
+            builder.Services.AddSingleton<ITimelapseSettingsRepository, TimelapseSettingsRepository>();
 
             // Services
             builder.Services.AddSingleton<IPermissionService, PermissionService>();
@@ -70,6 +72,15 @@ namespace Trackerer
             builder.Services.AddSingleton<IStatisticsService, StatisticsService>();
             builder.Services.AddSingleton<IPRService, PRService>();
             builder.Services.AddSingleton<IBackupService, BackupService>();
+            builder.Services.AddSingleton<IImageAlignmentService, ImageAlignmentService>();
+            builder.Services.AddSingleton<ITimelapseService, TimelapseService>();
+#if ANDROID
+            builder.Services.AddSingleton<IFaceDetectionService, AndroidFaceDetectionService>();
+            builder.Services.AddSingleton<IVideoEncoderService, AndroidVideoEncoderService>();
+#else
+            builder.Services.AddSingleton<IFaceDetectionService, NoFaceDetectionService>();
+            builder.Services.AddSingleton<IVideoEncoderService, UnsupportedVideoEncoderService>();
+#endif
 
             // ViewModels
             builder.Services.AddTransient<DashboardViewModel>();
@@ -86,6 +97,7 @@ namespace Trackerer
             builder.Services.AddTransient<PRDetailViewModel>();
             builder.Services.AddTransient<ComparisonMetricTypesViewModel>();
             builder.Services.AddTransient<ComparisonMetricValuesViewModel>();
+            builder.Services.AddTransient<TimelapseViewModel>();
 
             // Pages
             builder.Services.AddTransient<DashboardPage>();
@@ -102,6 +114,7 @@ namespace Trackerer
             builder.Services.AddTransient<PRDetailPage>();
             builder.Services.AddTransient<ComparisonMetricTypesPage>();
             builder.Services.AddTransient<ComparisonMetricValuesPage>();
+            builder.Services.AddTransient<TimelapsePage>();
 
             return builder.Build();
         }

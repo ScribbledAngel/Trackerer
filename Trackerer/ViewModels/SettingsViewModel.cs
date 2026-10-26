@@ -37,6 +37,9 @@ public partial class SettingsViewModel : ObservableObject
     private int _editChallengeDuration = 30;
 
     [ObservableProperty]
+    private DateTime _editChallengeStartDate = DateTime.Today;
+
+    [ObservableProperty]
     private bool _isLoading;
 
     [ObservableProperty]
@@ -62,6 +65,7 @@ public partial class SettingsViewModel : ObservableObject
             {
                 EditChallengeName = CurrentChallenge.Name;
                 EditChallengeDuration = CurrentChallenge.Duration;
+                EditChallengeStartDate = CurrentChallenge.StartDate.Date;
                 CurrentDay = await _challengeService.GetCurrentDayAsync(CurrentChallenge.Id);
                 ProjectedEndDate = await _challengeService.GetProjectedEndDateAsync(CurrentChallenge.Id);
 
@@ -161,6 +165,7 @@ public partial class SettingsViewModel : ObservableObject
 
         CurrentChallenge.Name = EditChallengeName;
         CurrentChallenge.Duration = EditChallengeDuration;
+        CurrentChallenge.StartDate = EditChallengeStartDate.Date;
         // EndDate is purely informational display now (the day count itself is streak-derived,
         // see GetCurrentDayAsync) — keep it roughly in sync so "Ends {date}" still reads sensibly.
         CurrentChallenge.EndDate = CurrentChallenge.StartDate.AddDays(EditChallengeDuration - 1);

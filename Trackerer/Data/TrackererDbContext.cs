@@ -30,6 +30,8 @@ public class TrackererDbContext
         await _database.CreateTableAsync<ComparisonMetricType>();
         await _database.CreateTableAsync<ComparisonMetricValue>();
         await _database.CreateTableAsync<PREntry>();
+        await _database.CreateTableAsync<PhotoAlignment>();
+        await _database.CreateTableAsync<TimelapseSettings>();
     }
 
     /// <summary>

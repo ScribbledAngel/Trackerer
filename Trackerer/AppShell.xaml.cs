@@ -15,6 +15,7 @@ namespace Trackerer
             Routing.RegisterRoute("prtypeeditor", typeof(PRTypeEditorPage));
             Routing.RegisterRoute("prdetail", typeof(PRDetailPage));
             Routing.RegisterRoute("comparisonvalues", typeof(ComparisonMetricValuesPage));
+            Routing.RegisterRoute("timelapse", typeof(TimelapsePage));
         }
     }
 }

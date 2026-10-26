@@ -39,6 +39,19 @@ public class BackupService : IBackupService
                 }
             }
 
+            // Generated timelapse movies (not the intermediate per-frame PNGs — those are
+            // regenerable from the photos above plus TimelapseSettings, and would otherwise
+            // roughly double the backup size for no benefit).
+            var timelapseDir = Path.Combine(FileSystem.AppDataDirectory, "Timelapse");
+            if (Directory.Exists(timelapseDir))
+            {
+                foreach (var file in Directory.GetFiles(timelapseDir, "output.mp4", SearchOption.AllDirectories))
+                {
+                    var challengeFolderName = Path.GetFileName(Path.GetDirectoryName(file)) ?? "unknown";
+                    zip.CreateEntryFromFile(file, Path.Combine("Timelapse", challengeFolderName, "output.mp4"));
+                }
+            }
+
             return zipPath;
         });
     }

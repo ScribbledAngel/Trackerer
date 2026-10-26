@@ -16,6 +16,8 @@
             <converters:IsNullConverter x:Key="IsNullConverter"/>
             <converters:IsNotNullConverter x:Key="IsNotNullConverter"/>
             <converters:StringNotNullOrEmptyConverter x:Key="StringNotNullOrEmptyConverter"/>
+            <converters:InvertedBoolConverter x:Key="InvertedBoolConverter"/>
+            <converters:BoolToReferenceStrokeConverter x:Key="BoolToReferenceStrokeConverter"/>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

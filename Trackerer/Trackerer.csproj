@@ -72,6 +72,12 @@
 		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
 		<PackageReference Include="SQLitePCLRaw.bundle_green" Version="2.1.10" />
 		<PackageReference Include="Plugin.LocalNotification" Version="14.1.2" />
+
+		<!-- Timelapse feature: face-aligned progress-photo movie. Face detection on Android
+		     uses the OS's own built-in android.media.FaceDetector (no extra package — see
+		     Platforms/Android/AndroidFaceDetectionService.cs), avoiding the native-library
+		     loading problems a bundled OpenCV build (Emgu CV) ran into on newer devices. -->
+		<PackageReference Include="SkiaSharp" Version="3.119.1" />
 	</ItemGroup>
 
 	<ItemGroup>

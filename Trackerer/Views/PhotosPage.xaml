@@ -100,19 +100,26 @@
         </CollectionView>
 
         <!-- Action Buttons -->
-        <Grid Grid.Row="2" 
-              ColumnDefinitions="*,*" 
+        <Grid Grid.Row="2"
+              RowDefinitions="Auto,Auto"
+              ColumnDefinitions="*,*"
               ColumnSpacing="10"
               Margin="20"
               RowSpacing="10">
-            <Button Grid.Column="0" 
-                    Text="📷 Capture" 
+            <Button Grid.Row="0"
+                    Grid.Column="0"
+                    Text="📷 Capture"
                     Command="{Binding CapturePhotoCommand}"
                     BackgroundColor="{StaticResource Primary}"/>
-            <Button Grid.Column="1" 
-                    Text="🖼️ Gallery" 
+            <Button Grid.Row="0"
+                    Grid.Column="1"
+                    Text="🖼️ Gallery"
                     Command="{Binding SelectPhotoCommand}"
                     BackgroundColor="{StaticResource Secondary}"/>
+            <Button Grid.Row="1"
+                    Grid.ColumnSpan="2"
+                    Text="🎬 Make Movie"
+                    Command="{Binding MakeMovieCommand}"/>
         </Grid>
 
     </Grid>

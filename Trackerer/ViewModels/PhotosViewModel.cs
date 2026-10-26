@@ -107,6 +107,13 @@ public partial class PhotosViewModel : ObservableObject
         SelectedDate = SelectedDate.AddDays(days);
         await LoadPhotosAsync();
     }
+
+    [RelayCommand]
+    private async Task MakeMovieAsync()
+    {
+        if (CurrentChallenge == null) return;
+        await Shell.Current.GoToAsync($"timelapse?challengeId={CurrentChallenge.Id}");
+    }
 }
 
 public partial class PhotoItemViewModel : ObservableObject
